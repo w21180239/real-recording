@@ -26,14 +26,14 @@ Rules the lint step enforces before anything runs:
 - `perform` checks something: an `assert` or a `ui.wait_until`.
 - It acts through `ui`. `page.click()` or `page.fill()` would act without the pointer, so they are refused in `perform`. They are fine in `prepare`.
 - No `time.sleep`. Use `ui.read` for the viewer and `ui.wait_until` for the app.
-- The last line is `ui.read(...)`, so that the result stays on screen.
+- The last line is a `ui.read`, so that the result stays on screen. Any length will do that keeps it there for 0.8 s; `ui.read(1.4, 1.9)` is a good one.
 - With `--before` and `--after`, at least one `ui.mark(name)`. A pair needs one to have a picture to compare.
 
 ## Settings
 
 | Setting | Meaning |
 | --- | --- |
-| `URL` | An address, or the path of an HTML file beside the flow. The folder of a file is copied and served |
+| `URL` | An address, or the path of an HTML file, seen from the flow file or from the current folder: `"index.html"`, `"site/index.html"`. The top folder of that path is copied and served, so the flow can live outside your page's folder |
 | `BEFORE`, `AFTER` | The two builds of a pair, each like `URL`. Both play the same flow, so assert only what holds in both |
 | `LAUNCH` | Command of a Linux program, as a list, instead of a page. It runs as an ordinary user with an empty home folder, maximised |
 | `SERVE` | Command that starts the app. It runs in `/work`, where the flow and `FILES` are, and is started again with clean files for every run |
@@ -71,7 +71,13 @@ The app starts afresh for the dry run and for every take. State outside the cont
 
 A target is a Playwright locator, a `ui.widget`, a point `(x, y)` or a box `(x, y, w, h)`. Numbers are CSS pixels on a page and window pixels in a program.
 
-The dry run plays about 12 times faster than the take. Wait for the app with `wait_until`, never with the length of a `read`.
+The dry run plays about 12 times faster than the take. Wait for the app with `wait_until`, never with the length of a `read`. The condition may use anything in Playwright that does not change the page, `evaluate` included:
+
+```python
+ui.click(page.get_by_role("button", name="New"))
+ui.wait_until(lambda: page.get_by_role("dialog").is_visible())      # a dialog has opened
+ui.wait_until(lambda: page.locator(".spinner").count() == 0)        # loading is over
+```
 
 ## Linux programs
 

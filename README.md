@@ -36,9 +36,9 @@ RealRecording moves the real system cursor, so hover states, the text cursor and
 
 ## Quick start
 
-You need [Docker](https://docs.docker.com/get-started/get-docker/) running, with 2.5 GB of free memory and 4 cores, plus Git and Python 3.10 or later. Nothing else goes on your machine.
+You need [Docker](https://docs.docker.com/get-started/get-docker/) running, with 2.5 GB of free memory and 4 cores, plus Git and Python 3.12 or later (3.10.12 and 3.11.4 work too). Nothing else goes on your machine.
 
-On Windows, Docker Desktop and Docker inside WSL both work. In PowerShell, macOS and Linux shells alike:
+On Windows, Docker Desktop and Docker inside WSL both work, and `realrec` finds either by itself. In PowerShell, macOS and Linux shells alike:
 
 ```bash
 git clone https://github.com/w21180239/realrecording.git
@@ -47,7 +47,7 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py doctor
 python plugins/realrecording/skills/realrecording/scripts/realrec.py examples/repair-desk/flow.py --out out
 ```
 
-If `python` is not found, use `python3`. `doctor` builds the recorder image once, which takes up to 10 minutes. The second command then prints something like this and leaves the clip in `out/clip.mp4`:
+If `python` is not found, use `python3`. `doctor` builds the recorder image the first time, which takes up to 10 minutes, and only checks after that. The second command then prints something like this and leaves the clip in `out/clip.mp4`:
 
 ```text
 DRY RUN ok in 5 s
@@ -66,6 +66,8 @@ uv tool install git+https://github.com/w21180239/realrecording
 pipx install git+https://github.com/w21180239/realrecording
 ```
 
+If the shell does not find `realrec` afterwards, run `uv tool update-shell` or `pipx ensurepath` and open a new one. From a clone, give its path instead of the address: `uv tool install ./realrecording`.
+
 ### Install the skill
 
 ```text
@@ -75,6 +77,10 @@ pipx install git+https://github.com/w21180239/realrecording
 ```
 
 ```bash
+# the same from a shell; a local clone works too: marketplace add ./realrecording
+claude plugin marketplace add w21180239/realrecording
+claude plugin install realrecording@realrecording
+
 # Codex, Cursor, Gemini CLI, OpenCode and other agents that read skills
 npx skills add w21180239/realrecording
 ```

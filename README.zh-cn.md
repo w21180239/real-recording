@@ -36,9 +36,9 @@ RealRecording 移动的是真实的系统光标，所以悬停效果、文本光
 
 ## 快速开始
 
-你需要一个正在运行的 [Docker](https://docs.docker.com/get-started/get-docker/)（2.5 GB 空闲内存、4 个核心），以及 Git 和 Python 3.10 或更高版本。除此之外，你的机器上不用装别的。
+你需要一个正在运行的 [Docker](https://docs.docker.com/get-started/get-docker/)（2.5 GB 空闲内存、4 个核心），以及 Git 和 Python 3.12 或更高版本（3.10.12 和 3.11.4 也可以）。除此之外，你的机器上不用装别的。
 
-在 Windows 上，Docker Desktop 和 WSL 里的 Docker 都可以。PowerShell、macOS 和 Linux 的 shell 用同样的命令：
+在 Windows 上，Docker Desktop 和 WSL 里的 Docker 都可以，`realrec` 会自己找到。PowerShell、macOS 和 Linux 的 shell 用同样的命令：
 
 ```bash
 git clone https://github.com/w21180239/realrecording.git
@@ -47,7 +47,7 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py doctor
 python plugins/realrecording/skills/realrecording/scripts/realrec.py examples/repair-desk/flow.py --out out
 ```
 
-如果找不到 `python`，就用 `python3`。`doctor` 会构建一次录制镜像，最多需要 10 分钟。第二条命令会打印类似下面的内容，片段在 `out/clip.mp4`：
+如果找不到 `python`，就用 `python3`。`doctor` 第一次会构建录制镜像，最多需要 10 分钟，之后只做检查。第二条命令会打印类似下面的内容，片段在 `out/clip.mp4`：
 
 ```text
 DRY RUN ok in 5 s
@@ -66,6 +66,8 @@ uv tool install git+https://github.com/w21180239/realrecording
 pipx install git+https://github.com/w21180239/realrecording
 ```
 
+装好后如果 shell 找不到 `realrec`，运行 `uv tool update-shell` 或 `pipx ensurepath`，再开一个新的 shell。从 clone 安装时，用它的路径代替地址：`uv tool install ./realrecording`。
+
 ### 安装 skill
 
 ```text
@@ -75,6 +77,10 @@ pipx install git+https://github.com/w21180239/realrecording
 ```
 
 ```bash
+# the same from a shell; a local clone works too: marketplace add ./realrecording
+claude plugin marketplace add w21180239/realrecording
+claude plugin install realrecording@realrecording
+
 # Codex, Cursor, Gemini CLI, OpenCode and other agents that read skills
 npx skills add w21180239/realrecording
 ```

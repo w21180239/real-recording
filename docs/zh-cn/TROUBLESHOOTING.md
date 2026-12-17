@@ -20,7 +20,7 @@
 | `nothing answers http://localhost... inside the container` | `localhost` 是容器自己。把 HTML 文件写成 `URL`，用 `SERVE` 启动应用，或用 `NETWORK = "host"` |
 | `line N: .click() acts on the page without the pointer` | 用 `ui.click(locator)` 和 `ui.type(text)` |
 | `perform() checks nothing` | 对结果加一个 `ui.wait_until(lambda: ...)` 或 `assert` |
-| `perform() must end with ui.read(1.4, 1.9)` | 最后一行让结果停留在画面上 |
+| `perform() must end with ui.read(1.4, 1.9)` | 最后一行必须是 `ui.read`，长度不限，让结果停留在画面上 |
 | `dry run: line N: ...` 并带有 timeout | locator 什么也没找到。`ON SCREEN` 那行列出了屏幕上有什么；`--look` 还会给一张图 |
 | `dry run: line N: does not hold: assert ...` | 应用的状态和你预期的不同。记住试演很快：断言之前先用 `ui.wait_until` 等 |
 | `no widget(...); on screen: ...` | 从那份列表里取名称和角色 |

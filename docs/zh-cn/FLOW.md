@@ -26,14 +26,14 @@ def perform(ui):
 - `perform` 要检查点什么：一个 `assert` 或 `ui.wait_until`。
 - 操作都通过 `ui`。`page.click()` 和 `page.fill()` 不经过光标，所以在 `perform` 里会被拒绝；在 `prepare` 里可以用。
 - 不用 `time.sleep`。给观众看用 `ui.read`，等应用用 `ui.wait_until`。
-- 最后一行是 `ui.read(...)`，让结果停留在画面上。
+- 最后一行是一个 `ui.read`，让结果停留在画面上。多长都行，只要结果能停留 0.8 s；`ui.read(1.4, 1.9)` 就很合适。
 - 使用 `--before` 和 `--after` 时，至少有一个 `ui.mark(name)`。对比需要它才有画面可比。
 
 ## 设置
 
 | 设置 | 含义 |
 | --- | --- |
-| `URL` | 一个地址，或 flow 旁边的 HTML 文件路径。给的是文件时，它所在的文件夹会被复制并提供服务 |
+| `URL` | 一个地址，或 HTML 文件的路径，从 flow 文件或当前文件夹算起：`"index.html"`、`"site/index.html"`。这个路径最上层的文件夹会被复制并提供服务，所以 flow 可以放在页面文件夹之外 |
 | `BEFORE`、`AFTER` | 对比用的两个版本，写法同 `URL`。两边演同一个 flow，所以只断言两边都成立的事 |
 | `LAUNCH` | Linux 程序的启动命令（列表形式），用来代替页面。它以普通用户身份运行，home 目录为空，窗口最大化 |
 | `SERVE` | 启动应用的命令。它在 `/work` 里运行，flow 和 `FILES` 都在那里；每次运行都会用干净的文件重新启动 |
@@ -71,7 +71,13 @@ def perform(ui):
 
 target 可以是 Playwright locator、`ui.widget`、一个点 `(x, y)` 或一个框 `(x, y, w, h)`。页面上的数字是 CSS 像素，程序里是窗口像素。
 
-试演的速度约是正式录制的 12 倍。等应用请用 `wait_until`，不要靠 `read` 的时长。
+试演的速度约是正式录制的 12 倍。等应用请用 `wait_until`，不要靠 `read` 的时长。condition 里可以用 Playwright 中任何不改动页面的功能，包括 `evaluate`：
+
+```python
+ui.click(page.get_by_role("button", name="New"))
+ui.wait_until(lambda: page.get_by_role("dialog").is_visible())      # a dialog has opened
+ui.wait_until(lambda: page.locator(".spinner").count() == 0)        # loading is over
+```
 
 ## Linux 程序
 

@@ -20,7 +20,7 @@
 | `nothing answers http://localhost... inside the container` | `localhost` is the container itself. Give the HTML file as `URL`, start the app with `SERVE`, or use `NETWORK = "host"` |
 | `line N: .click() acts on the page without the pointer` | Use `ui.click(locator)` and `ui.type(text)` |
 | `perform() checks nothing` | Add `ui.wait_until(lambda: ...)` or an `assert` on the result |
-| `perform() must end with ui.read(1.4, 1.9)` | The last line holds the result on screen |
+| `perform() must end with ui.read(1.4, 1.9)` | The last line must be a `ui.read`, of any length, that holds the result on screen |
 | `dry run: line N: ...` with a timeout | The locator found nothing. The `ON SCREEN` line lists what is there; `--look` gives a picture too |
 | `dry run: line N: does not hold: assert ...` | The app's state differs from what you expected. Remember that the dry run is fast: wait with `ui.wait_until` before the assertion |
 | `no widget(...); on screen: ...` | Take the name and role from that list |
