@@ -181,7 +181,6 @@ On one laptop (AMD Ryzen 7 4800H, 16 GB of memory, Windows 11, Docker in WSL 2):
 - The example above, five runs with seeds 7 to 11: all passed on the first take. Clips of 12 to 15 s took 30 to 41 s from command to file.
 - The recorder image: 9 min 22 s to build with an empty cache, 2.6 GB on disk.
 - During one recording a monitor sampled the Windows desktop every 20 ms. The pointer, the foreground window and the keyboard focus did not change, and no window appeared.
-
 - Learning, with three invented users: the preset was 16 to 47% away from their figures. After 500 clicks and 10000 keys the plans were 4 to 7% away, after ten times as much 3 to 4%.
 
 More, including runs where an agent wrote the flow: [benchmarks](./docs/en/BENCHMARKS.md).
