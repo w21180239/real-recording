@@ -50,10 +50,11 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py examples/re
 If `python` is not found, use `python3`. `doctor` builds the recorder image the first time, which takes up to 10 minutes, and only checks after that. The second command then prints something like this and leaves the clip in `out/clip.mp4`:
 
 ```text
-DRY RUN ok in 5 s
-TAKE seed 7: 14.0 s, all 13 checks ok
-CLIP out/clip.mp4 14.0 s, 1920x1080, 60 fps, H.264, 0 repeated frames, result on screen for the last 2.7 s
-PASS in 44 s
+DRY RUN ok in 7 s
+TAKE seed 7: 14.03 s, all 13 checks ok
+CLIP out/clip.mp4 14.03 s, 1920x1080, 60 fps, H.264, 0 repeated frames, result on screen for the last 2.7 s
+LOOK ONCE AT out/sheet.png (first picture whole, the others cut to where things change)
+PASS in 43 s
 ```
 
 ### Install the command
@@ -179,9 +180,9 @@ Checked on the projects' own pages on 17 December 2026.
 | | RealRecording | Screen recorders with an editor: [Screen Studio](https://screen.studio), [OpenScreen](https://github.com/getopenscreen/openscreen), [Cap](https://github.com/CapSoftware/Cap) | Agent tools for web demos: [CueTake](https://github.com/levyxdev/cuetake), [playwright-demo-video](https://github.com/dxdleady/playwright-demo-video) | [demo skill](https://github.com/tech-leads-club/agent-skills/tree/main/packages/skills-catalog/skills/(web-automation)/demo) by Tech Leads Club |
 | --- | --- | --- | --- | --- |
 | Who plays the app | A script | You | A script | A script |
-| Cursor | The system's own | Yours, restyled afterwards | Drawn by the tool | The system's own |
+| Cursor | The system's own | Yours; Screen Studio and OpenScreen can restyle it afterwards | Drawn by the tool | The system's own |
 | Records | Web pages, Linux programs, some Windows programs | Anything on your screen | Web pages | Web pages |
-| Zoom, backgrounds | No | Yes | Yes | No |
+| Zoom, backgrounds | No | Yes | Zoom in both, backgrounds in CueTake | No |
 | Output | 1080p60 | Up to the editor | Up to 4K60 (CueTake) | 1440x900 at 30 fps |
 | When a take is bad | Retried after a frame check | You see it and record again | Differs; CueTake verifies the result | A script error fails the run |
 

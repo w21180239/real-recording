@@ -46,7 +46,12 @@ def sheet(left, right, out, names=("before", "after"), width=960):
 
 
 def load(path):
-    return Path(path).with_name("take.mp4"), json.loads(Path(path).read_text(encoding="utf-8"))["marks"]
+    """(video, marks) of a take.json: the video is beside it, or it is in out/take/NAME and the video is out/NAME.mp4."""
+    path = Path(path).resolve()
+    video = path.with_name("take.mp4")
+    if not video.exists():
+        video = path.parents[2] / f"{path.parent.name}.mp4"
+    return video, json.loads(path.read_text(encoding="utf-8"))["marks"]
 
 
 def main():

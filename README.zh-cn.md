@@ -50,10 +50,11 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py examples/re
 如果找不到 `python`，就用 `python3`。`doctor` 第一次会构建录制镜像，最多需要 10 分钟，之后只做检查。第二条命令会打印类似下面的内容，片段在 `out/clip.mp4`：
 
 ```text
-DRY RUN ok in 5 s
-TAKE seed 7: 14.0 s, all 13 checks ok
-CLIP out/clip.mp4 14.0 s, 1920x1080, 60 fps, H.264, 0 repeated frames, result on screen for the last 2.7 s
-PASS in 44 s
+DRY RUN ok in 7 s
+TAKE seed 7: 14.03 s, all 13 checks ok
+CLIP out/clip.mp4 14.03 s, 1920x1080, 60 fps, H.264, 0 repeated frames, result on screen for the last 2.7 s
+LOOK ONCE AT out/sheet.png (first picture whole, the others cut to where things change)
+PASS in 43 s
 ```
 
 ### 安装命令
@@ -179,9 +180,9 @@ flowchart LR
 | | RealRecording | 带编辑器的录屏软件：[Screen Studio](https://screen.studio)、[OpenScreen](https://github.com/getopenscreen/openscreen)、[Cap](https://github.com/CapSoftware/Cap) | 给网页做演示的 agent 工具：[CueTake](https://github.com/levyxdev/cuetake)、[playwright-demo-video](https://github.com/dxdleady/playwright-demo-video) | Tech Leads Club 的 [demo skill](https://github.com/tech-leads-club/agent-skills/tree/main/packages/skills-catalog/skills/(web-automation)/demo) |
 | --- | --- | --- | --- | --- |
 | 谁来操作应用 | 脚本 | 你 | 脚本 | 脚本 |
-| 光标 | 系统自己的 | 你的，事后可改样式 | 工具画的 | 系统自己的 |
+| 光标 | 系统自己的 | 你的；Screen Studio 和 OpenScreen 事后可改样式 | 工具画的 | 系统自己的 |
 | 能录什么 | 网页、Linux 程序、部分 Windows 程序 | 你屏幕上的任何东西 | 网页 | 网页 |
-| 缩放、背景 | 无 | 有 | 有 | 无 |
+| 缩放、背景 | 无 | 有 | 两者都有缩放，CueTake 有背景 | 无 |
 | 输出 | 1080p60 | 由编辑器决定 | 最高 4K60（CueTake） | 1440x900，30 fps |
 | 录坏了怎么办 | 逐帧检查后重录 | 你看到后重录 | 各不相同；CueTake 会校验结果 | 脚本出错则整次失败 |
 
