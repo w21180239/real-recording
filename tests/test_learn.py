@@ -428,6 +428,10 @@ class PromiseTest(Folder):
             self.assertIn("NOT STARTED", str(stop.exception))
             fake.start.assert_not_called()
             fake.autostart.assert_not_called()
+            with mock.patch.object(sys, "stdin", mock.Mock(isatty=lambda: True)), mock.patch("builtins.input", side_effect=EOFError), \
+                    self.assertRaises(SystemExit):
+                self.run_learn("start")  # NUL on Windows: a terminal that answers nothing
+            fake.autostart.assert_not_called()
             said = self.run_learn("start", "--yes")
         for word in ("Stored", "Never", str(self.home / "learn"), "learn stop", "learn forget"):
             self.assertIn(word, said)

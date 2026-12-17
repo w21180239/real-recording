@@ -86,7 +86,11 @@ def start(home, args):
     if "--yes" not in args:
         if not sys.stdin or not sys.stdin.isatty():
             sys.exit("NOT STARTED. Only the person whose input it is can agree to this: run it in a terminal, or with --yes once they have.")
-        if input("Start? Type yes: ").strip().lower() != "yes":
+        try:
+            agreed = input("Start? Type yes: ").strip().lower() == "yes"
+        except EOFError:  # Windows calls NUL a terminal too
+            agreed = False
+        if not agreed:
             sys.exit("NOT STARTED")
     li.private(home)
     (home / "paused").unlink(missing_ok=True)
