@@ -3,6 +3,7 @@
 Needs no installation: python realrec.py flow.py --out out does the same.
 """
 import importlib
+import os
 import sys
 from pathlib import Path
 
@@ -12,6 +13,11 @@ COMMANDS = "doctor", "learn", "track", "pair", "measure"
 
 def main(how="realrec"):
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # the scripts import each other by name
+    # Into a pipe Windows would write its old code page, which garbles or refuses a path like C:/Users/<a name in Chinese>.
+    os.environ["PYTHONIOENCODING"] = "utf-8"  # for the scripts this one starts
+    for stream in sys.stdout, sys.stderr:
+        if stream:
+            stream.reconfigure(encoding="utf-8")
     args = sys.argv[1:]
     if args == ["--version"]:
         return print(VERSION)

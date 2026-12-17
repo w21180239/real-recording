@@ -36,6 +36,8 @@ class PackageTest(unittest.TestCase):
             r = realrec("nowhere.py", "--out", "out")
             self.assertEqual(r.returncode, 2)
             self.assertIn("no flow file", r.stdout)
+        with self.subTest("a path in any language comes out as UTF-8"):
+            self.assertIn("\u5f55\u5c4f \u00e9.py", realrec("\u5f55\u5c4f \u00e9.py", "--out", "out").stdout)
 
     def test_skill_stays_short(self):
         text = (SCRIPTS.parent / "SKILL.md").read_text(encoding="utf-8")
