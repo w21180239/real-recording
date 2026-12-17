@@ -1,0 +1,52 @@
+# Notes for coding agents
+
+To record a clip for a user, follow [SKILL.md](./plugins/realrecording/skills/realrecording/SKILL.md). This page is for working on the repository.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `plugins/realrecording/skills/realrecording/scripts/` | All the code. The Python package `realrecording` is the same folder under another name (`pyproject.toml`) |
+| `.../scripts/realrec.py` | The command; hands over to `clip`, `doctor`, `track`, `pair` or `measure` |
+| `.../scripts/clip.py` | Runs on the host: lint, image, container, results. Standard library only |
+| `.../scripts/studio.py` | Runs in the container: dry run, takes, checks, choice, contact sheet |
+| `.../scripts/record_x11.py`, `human_input.py` | Playing a flow on a virtual X display; the planners for mouse and typing |
+| `.../scripts/finish.py`, `qc.py`, `track.py` | Even frames and encoding; the checks and their limits; finding the pointer |
+| `.../scripts/humantype.mjs` | human-typing 0.2.0, unchanged, pinned by hash in `tests/test_package.py` |
+| `.../scripts/record.py`, `.../scripts/windows/` | The real Windows desktop mode |
+| `.../container/Dockerfile` | The recorder image. Its name is a hash of this file |
+| `.../SKILL.md`, `.../references/` | What the agent reads at run time |
+| `docs/en/`, `docs/zh-cn/` | The documentation for people; both languages say the same |
+| `examples/repair-desk/` | The sample page and flow behind `repo-assets/demo.webp` |
+| `evals/` | Sample apps, reference flows, and a runner that lets an agent record them |
+| `tools/unnoticed.py` | Watches a Windows desktop while a command runs |
+
+## Checks
+
+```sh
+python -m unittest discover -s tests                                   # seconds; frame tests need realrecording[tools]
+REALREC_E2E=1 python -m unittest discover -s tests -p "test_e2e.py"    # about 9 minutes, needs Docker
+```
+
+Run one recording at a time: two at once slow each other down, and takes fail for it.
+
+## Rules
+
+- **Never run `--real-desktop` or `record.py` in a test or on your own initiative.** They take over the mouse and keyboard of the PC.
+- A clip is called a scripted recording, in the documents and in `verdict.json`. Nothing here may say that a person recorded it.
+- `clip.py`, `doctor.py`, `lint.py` and `record_container.py` stay free of dependencies.
+- The plan for a seed is pinned by `tests/test_plan.py`. Change it only on purpose, after looking at clips.
+- A limit in `qc.py` changes together with `docs/en/CHECKS.md` and `docs/zh-cn/CHECKS.md`. Loosening one needs a reason.
+- `SKILL.md` stays under 500 words.
+- Numbers in the documents are measured, with their conditions.
+- Sample apps use invented data.
+- The version is `VERSION` in `realrec.py`; `plugin.json` and both changelogs follow it.
+
+## Remaking the pictures
+
+```sh
+realrec examples/repair-desk/flow.py --out out
+ffmpeg -i out/clip.mp4 -vf scale=1200:-1:flags=lanczos -c:v libwebp_anim -q:v 70 -compression_level 6 -loop 0 -map_metadata -1 repo-assets/demo.webp
+```
+
+`repo-assets/social-preview.png` is `social-preview.svg` drawn by a browser at 1280x640.
