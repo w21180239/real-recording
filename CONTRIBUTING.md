@@ -14,6 +14,8 @@ Reports from machines we have not tried are welcome too, above all macOS with Do
    REALREC_E2E=1 python -m unittest discover -s tests -p "test_e2e.py"   # needs Docker, about 9 minutes
    ```
 
+   Leave `tests/test_learn_live.py` to CI. It starts the real recorder, which would record you, so it is skipped unless `REALREC_LIVE=1`.
+
 3. Add or update a test for any behaviour change. A new check needs a take that it refuses.
 4. Note user-visible changes in `docs/en/CHANGELOG.md` and `docs/zh-cn/CHANGELOG.md`. A change to one language of the documentation goes into the other as well; say so in the pull request if you cannot write it.
 

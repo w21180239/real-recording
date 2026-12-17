@@ -47,6 +47,13 @@ jobs:
       - name: Run the tests
         run: python -m unittest discover -s tests -v
 
+      # Nobody types on a runner, so the real recorder can be started here and nowhere else.
+      - name: Run the recorder as a live process
+        if: matrix.os == 'windows-latest'
+        env:
+          REALREC_LIVE: "1"
+        run: python -m unittest discover -s tests -p "test_learn_live.py" -v
+
   container:
     name: record in the container
     runs-on: ubuntu-latest

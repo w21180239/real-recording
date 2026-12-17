@@ -179,10 +179,11 @@ class RecorderTest(unittest.TestCase):
         li.private(self.home)
         (self.home / "inside").write_text("x")
         saved = Path(self.dir.name) / "acl.txt"
-        for path, rights in ((self.home, "D:P(A;OICI;FA;;;S-1-"), (self.home / "inside", "D:(A;ID;FA;;;S-1-")):
+        # Windows writes the built-in administrator, which CI runners use, as LA.
+        for path, rights in ((self.home, r"D:P\(A;OICI;FA;;;(S-1-|LA)"), (self.home / "inside", r"D:\(A;ID;FA;;;(S-1-|LA)")):
             subprocess.run(["icacls", str(path), "/save", str(saved)], capture_output=True, check=True)
             rule = saved.read_text(encoding="utf-16-le").splitlines()[1]
-            self.assertTrue(rule.startswith(rights), rule)
+            self.assertRegex(rule, "^" + rights)
             self.assertEqual(rule.count("(A;"), 1, rule)
 
     def test_the_autostart_command_is_this_recorder_without_a_window(self):

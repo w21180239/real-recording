@@ -29,6 +29,8 @@ python -m unittest discover -s tests                                   # about 3
 REALREC_E2E=1 python -m unittest discover -s tests -p "test_e2e.py"    # about 10 minutes, needs Docker
 ```
 
+`tests/test_learn_live.py` starts the real recorder and sends input. It runs in CI on a Windows runner. Never set `REALREC_LIVE` on a computer that somebody uses.
+
 Run one recording at a time: two at once slow each other down, and takes fail for it.
 
 ## Rules
