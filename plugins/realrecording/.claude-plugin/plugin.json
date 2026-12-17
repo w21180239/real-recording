@@ -1,0 +1,10 @@
+{
+  "name": "realrecording",
+  "version": "0.1.0",
+  "description": "Scripted screen recordings with a real cursor, in real apps. An agent writes a short flow file; one command plays it in a container with system mouse and keyboard input, records 1080p60, checks every frame and retries bad takes.",
+  "author": { "name": "w21180239" },
+  "license": "MIT OR Apache-2.0",
+  "repository": "https://github.com/w21180239/realrecording",
+  "homepage": "https://github.com/w21180239/realrecording",
+  "keywords": ["screen-recording", "demo-video", "screencast", "bug-reproduction", "xvfb", "playwright", "ai-agent", "skill"]
+}
