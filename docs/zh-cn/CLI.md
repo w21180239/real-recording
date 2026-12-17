@@ -12,6 +12,7 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | `realrec flow.py --out out --look` | 只显示 `perform` 看到的应用：`look.png` 和控件名称 |
 | `realrec flow.py --out out --dry` | 只做静态检查和试演 |
 | `realrec doctor [--prune]` | 检查 Docker、内存和核心数，并构建录制镜像。`--prune` 删除旧版本的镜像 |
+| `realrec learn start`、`stop`、`show` 等 | 学习你的动作和打字习惯。启动之前一直关闭；全部命令见 [LEARNING.md](./LEARNING.md) |
 | `realrec track out/clip.mp4` | 在每一帧里找光标，打印每次移动的时长、修正次数、弯曲程度、峰值速度和重复帧 |
 | `realrec pair flow.py --before URL --after URL --out pair` | 每个版本录一次，不做检查，并把画面并排放。想要有检查的版本，请在 flow 里写 `BEFORE` 和 `AFTER` |
 | `realrec pair --sheet a/take.json b/take.json --out sheet.png` | 把两次录制的标记时刻并排放 |
@@ -27,7 +28,8 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | `--out` | 必填 | 存放结果的文件夹 |
 | `--seed` | 7 | 同一个 seed，同样的动作和打字规划 |
 | `--tries` | 5 | 最多录几次。因运气不好而失败时，下一次换下一个 seed；录对比时 seed 不变 |
-| `--speed` | `fast` | `fast` 或 `faster`，见 [MOTION.md](./MOTION.md) |
+| `--speed` | 这台机器有 profile 时是 `me`，否则是 `fast` | `fast`、`faster`，或 `me`（来自 `realrec learn` 的 profile）。见 [MOTION.md](./MOTION.md) |
+| `--profile FILE` | 这台机器的 | 别处的 profile，或以前某段片段的 `verdict.json` |
 | `--set NAME=VALUE` | 无 | 修改 flow 的 `VALUES` 中的一项。可重复 |
 | `--url`、`--before`、`--after`、`--serve`、`--base`、`--network` | 取自 flow | 覆盖同名设置 |
 | `--with PATH` | 无 | 在 `FILES` 之外，再把它复制到 `/work`。可重复 |
@@ -46,7 +48,7 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | --- | --- |
 | `clip.mp4` | 成品：H.264，yuv420p，浏览器可直接播放。录对比时是 `before.mp4` 和 `after.mp4` |
 | `sheet.png` | 关键帧拼图：第一张是全图，其余裁到有变化的区域。录对比时是 `pair.png` |
-| `verdict.json` | 每次录制的每项检查、seed、标记时刻，以及一行 `origin`，写明这是脚本录制 |
+| `verdict.json` | 每次录制的每项检查、seed、标记时刻、速度、所用 profile 的数值（如果用了），以及一行 `origin`，写明这是脚本录制 |
 | `take/clip/` | 规划好的动作（`actions.json`）、设置和标记（`take.json`）、光标图样（`cursors.npz`） |
 | `clip.log`、`apps.log`、`build.log` | 完整日志；各程序打印的内容，失败时保留；最近一次镜像构建 |
 
@@ -65,10 +67,12 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 
 `REALREC_DOCKER` 指定 Docker 命令，例如 `wsl -d Ubuntu -u root -e docker`。没有设置时，先用 PATH 上的 `docker`，再用默认 WSL 发行版里的 Docker。
 
+`REALREC_DATA` 指定 `realrec learn` 存放数据的文件夹，见 [LEARNING.md](./LEARNING.md)。
+
 ## 只改一个值，再录同一段
 
 ```bash
 realrec flow.py --out out2 --seed 7 --set NAME=value
 ```
 
-seed 取自 `verdict.json`。
+seed 取自 `verdict.json`。如果那段片段用了 profile，再加上 `--profile out/verdict.json`：你的 profile 可能已经重新拟合过。

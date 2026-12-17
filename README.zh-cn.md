@@ -22,7 +22,7 @@
 
 <p align="center"><sub>由工具自己录制，来自<a href="./examples/repair-desk/flow.py">这个 flow 文件</a>和<a href="./examples/repair-desk/index.html">这个示例页面</a>。这是一段脚本录制的录屏。</sub></p>
 
-它既是命令行工具 `realrec`，也是一个 skill，所以 coding agent 可以替你写 flow 并录好片段。
+它既是命令行工具 `realrec`，也是一个 skill，所以 coding agent 可以替你写 flow 并录好片段。如果你打开相应功能，它还能[学习你的动作和打字习惯](#它能学习你的动作和打字习惯)，录出来的片段会越来越接近你自己的节奏。
 
 **适合**：演示片段、bug 复现、修复前后对比，以及界面改动后还要再录一遍的录屏。
 
@@ -137,6 +137,26 @@ flowchart LR
 
 同一个 seed 得到同样的鼠标路径规划和打字规划。路径和节奏是怎么来的，见[动作模型](./docs/zh-cn/MOTION.md)。
 
+## 它能学习你的动作和打字习惯
+
+在你启动之前，这个功能一直是关闭的；这个版本的记录器只能在 Windows 上运行。
+
+```bash
+realrec learn start      # says what is stored and where, then asks
+realrec learn show       # how close it is to you by now
+realrec learn forget     # ends it and deletes everything
+```
+
+运行期间，它记录你的鼠标移动，并统计你按键的方式，从中算出一份 profile，数据增多时再重新拟合。数据少，变化就小；数据多了，这台机器上录的片段，动作和打字就更像你。`--speed fast` 仍然使用原来的预设。
+
+| | |
+| --- | --- |
+| 只存在你的机器上 | 鼠标位置、点击和滚轮以及它们的时间。键盘只有按类别（字母、数字、空格等）统计的间隔和按住时长，每次至少 500 个键 |
+| 绝不保存 | 按了哪个键、任何文字、按键顺序。学习部分的代码不能联网 |
+| 不计入 | 游戏、快捷键，以及程序发出的输入 |
+
+杀毒软件可能会对监听输入的程序报警。如果有人知道你屏幕上当时是什么，鼠标日志可能让对方看出你点了什么。节奏像你的片段，仍然是脚本录制。细节、文件格式和全部删除的方法见[学习](./docs/zh-cn/LEARNING.md)。
+
 ## 检查什么
 
 13 项检查全部成立，片段才会得到 `PASS`。主要的几项：
@@ -162,6 +182,8 @@ flowchart LR
 - 录制镜像：没有缓存时构建用了 9 分 22 秒，占磁盘 2.6 GB。
 - 其中一次录制期间，有个监视程序每 20 ms 采样一次 Windows 桌面。光标、前台窗口和键盘焦点都没有变化，也没有出现新窗口。
 
+- 学习功能，用三个虚构用户测试：预设与他们的数值相差 16% 到 47%。见过 500 次点击和 10000 个键之后，规划相差 4% 到 7%；数据再多十倍，相差 3% 到 4%。
+
 更多数据，包括由 agent 写 flow 的测试，见[基准测试](./docs/zh-cn/BENCHMARKS.md)。
 
 ## 限制
@@ -171,6 +193,7 @@ flowchart LR
 - 我们没有在 macOS 上试过。在 Apple 芯片上，镜像按 ARM 构建，普通的 Windows 程序在那里无法通过 Wine 运行。
 - 没有声音、缩放、字幕和剪辑。需要的话，拿 MP4 去视频编辑器里做。
 - 光标和打字模仿的是人的节奏，但片段仍然是脚本录制的：`verdict.json` 里写明了这一点，有人问起怎么录的，你也应该这么说。
+- 学习习惯需要在 Windows 上运行记录器。profile 可以在任何系统上生成和使用。目前只用虚构用户测试过，还没有用真人测试。
 - [真实 Windows 桌面模式](./docs/zh-cn/WINDOWS-DESKTOP.md)会接管这台电脑的鼠标和键盘，录出来的内容也不做检查。只有加上 `--real-desktop` 才会启用。
 
 ## 与其他工具对比
@@ -195,6 +218,7 @@ flowchart LR
 | flow 文件：设置、调用、文字、节奏 | [FLOW.md](./docs/zh-cn/FLOW.md) |
 | 命令、选项、输出文件、退出码 | [CLI.md](./docs/zh-cn/CLI.md) |
 | 鼠标和打字模型 | [MOTION.md](./docs/zh-cn/MOTION.md) |
+| `realrec learn` 记录什么、怎么学习、怎么删除 | [LEARNING.md](./docs/zh-cn/LEARNING.md) |
 | 全部检查项，附限值和理由 | [CHECKS.md](./docs/zh-cn/CHECKS.md) |
 | 容器、网络、你自己的镜像、Wine | [CONTAINER.md](./docs/zh-cn/CONTAINER.md) |
 | 录制真实的 Windows 桌面 | [WINDOWS-DESKTOP.md](./docs/zh-cn/WINDOWS-DESKTOP.md) |

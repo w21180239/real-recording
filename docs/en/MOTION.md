@@ -1,6 +1,6 @@
 # Mouse and typing model
 
-Every move and every key is planned before it is played. The plan depends only on the flow and the seed, so the same seed repeats it.
+Every move and every key is planned before it is played. The plan depends only on the flow, the seed and the speed setting or profile, so the same seed repeats it.
 
 ## The pointer
 
@@ -30,6 +30,10 @@ Median and, in brackets, the 10th to 90th percentile of 4000 planned moves per r
 
 The speeds were set by eye and from a small log of real desktop mouse use. They are quicker than most published averages. The typing is too: a study of 136 million keystrokes found a mean of 52 wpm ([Dhakal et al., CHI 2018](https://doi.org/10.1145/3173574.3174220)). A slower clip reads as hesitant on video, so the default is a practised user.
 
+### Your own speed
+
+With a profile from `realrec learn`, `--speed me` takes the place of a preset. The model stays the same and 21 of its numbers change: 13 factors for the mouse, such as the duration of near and far moves, the size of the miss, the chance of corrections, the curve and the pause before a click, and 8 for typing. Each has limits, so that the clip stays easy to follow. A part without enough data is planned as in `fast`. See [LEARNING.md](./LEARNING.md).
+
 ## Typing
 
 The key plan comes from [human-typing](https://github.com/w21180239/human-typing) 0.2.0, which is included, unchanged, as one file. It gives each key its own delay and hold time. Keys overlap, words start slower than they continue, and some letters go wrong and are fixed with Backspace. RealRecording then shortens the long thinking pauses and scales the whole plan to the speed above, corrections included. Over 60 plans of 12 different sentences, 4.4% of the keys were Backspace and 24% of the key pairs overlapped.
@@ -50,4 +54,4 @@ This finds the pointer in every frame of the finished video and prints for each 
 
 ## Changing it
 
-The presets are `SPEEDS` in `human_input.py`. `tests/test_plan.py` pins the plan for a seed: if you change the model, that test fails until you have looked at a few clips and updated it on purpose.
+The presets are `SPEEDS` in `human_input.py`; the limits of a profile are in `habits.py`. `tests/test_plan.py` pins the plan for a seed: if you change the model, that test fails until you have looked at a few clips and updated it on purpose.

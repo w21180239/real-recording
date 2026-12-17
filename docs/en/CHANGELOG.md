@@ -9,5 +9,6 @@ First public release.
 - Before/after pairs from one flow, with a side-by-side picture.
 - Planned mouse motion and typing that repeat with their seed, at two speeds.
 - `realrec doctor`, `track`, `pair` and `measure`.
+- `realrec learn`, off by default: records on Windows how you move and type, without any key content, and fits a personal profile that clips then use (`--speed me`, `--profile`).
 - An agent skill and a Claude Code plugin that use the same code.
 - Optional recording of the real Windows desktop, which takes over the mouse and keyboard.

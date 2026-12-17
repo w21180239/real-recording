@@ -12,6 +12,7 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | `realrec flow.py --out out --look` | Only shows the app as `perform` finds it: `look.png` and the names of the controls |
 | `realrec flow.py --out out --dry` | Lint and dry run only |
 | `realrec doctor [--prune]` | Checks Docker, memory and cores, and builds the recorder image. `--prune` removes images of earlier versions |
+| `realrec learn start`, `stop`, `show`, ... | Learns how you move and type. Off until you start it; all its commands are in [LEARNING.md](./LEARNING.md) |
 | `realrec track out/clip.mp4` | Finds the pointer in every frame and prints each move: duration, corrections, curve, peak speed, repeated frames |
 | `realrec pair flow.py --before URL --after URL --out pair` | One unchecked take per build and their pictures side by side. A flow with `BEFORE` and `AFTER` is the checked way |
 | `realrec pair --sheet a/take.json b/take.json --out sheet.png` | Puts the marks of two takes side by side |
@@ -27,7 +28,8 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | `--out` | required | Folder for the results |
 | `--seed` | 7 | Same seed, same planned motion and typing |
 | `--tries` | 5 | Takes at most. A take that fails by bad luck is followed by one with the next seed; a pair keeps its seed |
-| `--speed` | `fast` | `fast` or `faster`, see [MOTION.md](./MOTION.md) |
+| `--speed` | `me` if this machine has a profile, otherwise `fast` | `fast`, `faster`, or `me` for the profile from `realrec learn`. See [MOTION.md](./MOTION.md) |
+| `--profile FILE` | this machine's | A profile from elsewhere, or the `verdict.json` of an earlier clip |
 | `--set NAME=VALUE` | none | Changes one of the flow's `VALUES`. Repeatable |
 | `--url`, `--before`, `--after`, `--serve`, `--base`, `--network` | from the flow | Replace the setting of the same name |
 | `--with PATH` | none | Copies this to `/work`, in addition to `FILES`. Repeatable |
@@ -46,7 +48,7 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | --- | --- |
 | `clip.mp4` | The clip: H.264, yuv420p, plays in browsers. For a pair, `before.mp4` and `after.mp4` |
 | `sheet.png` | Contact sheet: the first picture whole, the others cut to where things change. For a pair, `pair.png` |
-| `verdict.json` | Every check of every take, the seeds, the marks, and an `origin` line that says the recording is scripted |
+| `verdict.json` | Every check of every take, the seeds, the marks, the speed, the numbers of the profile if one was used, and an `origin` line that says the recording is scripted |
 | `take/clip/` | The planned moves (`actions.json`), settings and marks (`take.json`), and the cursor pictures (`cursors.npz`) |
 | `clip.log`, `apps.log`, `build.log` | Full log; what the programs printed, kept when the run failed; the last image build |
 
@@ -65,10 +67,12 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 
 `REALREC_DOCKER` sets the Docker command, for example `wsl -d Ubuntu -u root -e docker`. Without it, `docker` on the PATH is used, then Docker in the default WSL distribution.
 
+`REALREC_DATA` sets the folder in which `realrec learn` keeps its data, see [LEARNING.md](./LEARNING.md).
+
 ## The same clip with one value changed
 
 ```bash
 realrec flow.py --out out2 --seed 7 --set NAME=value
 ```
 
-Take the seed from `verdict.json`.
+Take the seed from `verdict.json`. If the clip was made with a profile, add `--profile out/verdict.json`: yours may have been refitted since.

@@ -7,6 +7,7 @@
 | flow 文件：设置、调用、文字、节奏 | [en/FLOW.md](../en/FLOW.md) | [FLOW.md](./FLOW.md) |
 | 命令、选项、输出文件、退出码 | [en/CLI.md](../en/CLI.md) | [CLI.md](./CLI.md) |
 | 鼠标和打字模型 | [en/MOTION.md](../en/MOTION.md) | [MOTION.md](./MOTION.md) |
+| `realrec learn` 记录什么、怎么学习 | [en/LEARNING.md](../en/LEARNING.md) | [LEARNING.md](./LEARNING.md) |
 | 全部检查项，附限值和理由 | [en/CHECKS.md](../en/CHECKS.md) | [CHECKS.md](./CHECKS.md) |
 | 容器、网络、你自己的镜像、Wine | [en/CONTAINER.md](../en/CONTAINER.md) | [CONTAINER.md](./CONTAINER.md) |
 | 录制真实的 Windows 桌面 | [en/WINDOWS-DESKTOP.md](../en/WINDOWS-DESKTOP.md) | [WINDOWS-DESKTOP.md](./WINDOWS-DESKTOP.md) |

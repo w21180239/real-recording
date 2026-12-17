@@ -7,6 +7,7 @@ English | [简体中文](./zh-cn/README.md)
 | Flow file: settings, calls, text, pacing | [en/FLOW.md](./en/FLOW.md) | [zh-cn/FLOW.md](./zh-cn/FLOW.md) |
 | Commands, options, output files, exit codes | [en/CLI.md](./en/CLI.md) | [zh-cn/CLI.md](./zh-cn/CLI.md) |
 | Mouse and typing model | [en/MOTION.md](./en/MOTION.md) | [zh-cn/MOTION.md](./zh-cn/MOTION.md) |
+| What `realrec learn` records and how it learns | [en/LEARNING.md](./en/LEARNING.md) | [zh-cn/LEARNING.md](./zh-cn/LEARNING.md) |
 | All checks with their limits and reasons | [en/CHECKS.md](./en/CHECKS.md) | [zh-cn/CHECKS.md](./zh-cn/CHECKS.md) |
 | Container, networks, your own image, Wine | [en/CONTAINER.md](./en/CONTAINER.md) | [zh-cn/CONTAINER.md](./zh-cn/CONTAINER.md) |
 | Recording the real Windows desktop | [en/WINDOWS-DESKTOP.md](./en/WINDOWS-DESKTOP.md) | [zh-cn/WINDOWS-DESKTOP.md](./zh-cn/WINDOWS-DESKTOP.md) |

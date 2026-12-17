@@ -9,5 +9,6 @@
 - 用同一个 flow 录修复前后对比，并生成并排图。
 - 鼠标动作和打字都有规划，同一个 seed 可以重现，有两档速度。
 - `realrec doctor`、`track`、`pair` 和 `measure`。
+- `realrec learn`，默认关闭：在 Windows 上记录你的动作和打字方式，不含任何按键内容，并拟合出个人 profile 供片段使用（`--speed me`、`--profile`）。
 - agent skill 和 Claude Code 插件，使用同一份代码。
 - 可选录制真实的 Windows 桌面，会接管鼠标和键盘。

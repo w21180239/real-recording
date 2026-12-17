@@ -49,4 +49,17 @@
 | `no answer from http://... after 120 s` | The server did not come up. `apps.log` has what it printed. It must listen on the port in `URL` |
 | `no window after 60 s` | The program ended at once. See `apps.log`; often a missing package |
 
+## Learning
+
+| Message or symptom | Cause and fix |
+| --- | --- |
+| `The recorder runs only on Windows in this version` | On other systems you can use a profile made on Windows: `--profile FILE` |
+| `NOT STARTED` | Nobody agreed. Run `realrec learn start` in a terminal and type yes |
+| Antivirus warns about `pythonw.exe` or `learn.py`, or stops it | The recorder listens to input in the background, as a keylogger would. What it stores and how to check that: [LEARNING.md](./LEARNING.md). Allow it only if you want it |
+| `status` says `NOT RUNNING` | It was stopped from outside or failed. `error.txt` in the data folder names the place; `realrec learn start` starts it again |
+| It no longer runs after an update or a moved folder | The autostart entry points to the old copy. Run `realrec learn start` once with the new one |
+| `No profile yet` although it runs | Mouse data counts after 10 minutes of movement, keys after two blocks of 500. Only moves of 150 px or more that end in a click are used |
+| `this machine has none` with `--speed me` | The same, or the data was recorded by a Python from the Microsoft Store, which keeps its own copy of the folder. Use the same Python for both |
+| Clips changed although the flow did not | The profile was refitted. `--speed fast` gives the preset, `--profile out/verdict.json` the profile of an earlier clip, `realrec learn rollback` the one before |
+
 If the message is not here, open an [issue](https://github.com/w21180239/realrecording/issues) with the flow and everything that was printed.

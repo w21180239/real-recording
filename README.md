@@ -22,7 +22,7 @@ You describe a clip in a short Python file: click this, type that, wait for the 
 
 <p align="center"><sub>Made by the tool itself, from <a href="./examples/repair-desk/flow.py">this flow file</a> and <a href="./examples/repair-desk/index.html">this sample page</a>. It is a scripted recording.</sub></p>
 
-It comes as a command line tool, `realrec`, and as a skill, so a coding agent can write the flow and record the clip for you.
+It comes as a command line tool, `realrec`, and as a skill, so a coding agent can write the flow and record the clip for you. If you switch it on, it can also [learn how you move and type](#it-can-learn-how-you-move-and-type), and its clips get closer to your own timing.
 
 **Use it for** demo clips, bug reproductions, before/after videos of a fix, and recordings you want to make again after the interface changes.
 
@@ -137,6 +137,26 @@ The dry run finds a wrong selector or a failed assertion in seconds, before anyt
 
 The same seed gives the same planned mouse path and the same typing. How the paths and rhythms are made: [motion model](./docs/en/MOTION.md).
 
+## It can learn how you move and type
+
+This is off until you start it, and the recorder for it runs only on Windows in this version.
+
+```bash
+realrec learn start      # says what is stored and where, then asks
+realrec learn show       # how close it is to you by now
+realrec learn forget     # ends it and deletes everything
+```
+
+While it runs, it records your mouse movements and counts how you press keys. From that it makes a profile and refits it as more data comes in. A little data changes little; with more, clips on this machine move and type more like you. `--speed fast` still gives the plain preset.
+
+| | |
+| --- | --- |
+| Stored, on your machine only | Mouse positions, clicks and wheel with their times. For keys, counts of gaps and hold times by kind of key (letter, digit, space and so on), at least 500 keys at a time |
+| Never stored | Which key it was, any text, or the order of the keys. The learning code has no network access |
+| Left out | Games, shortcuts, and input that programs send |
+
+Antivirus software may warn about a program that listens to input. The mouse log could show what you clicked to somebody who knows what was on your screen. A clip timed like you is still a scripted recording. Details, file format and the way to delete it all: [learning](./docs/en/LEARNING.md).
+
 ## What is checked
 
 A clip gets `PASS` only when all 13 checks hold. The main ones:
@@ -162,6 +182,8 @@ On one laptop (AMD Ryzen 7 4800H, 16 GB of memory, Windows 11, Docker in WSL 2):
 - The recorder image: 9 min 22 s to build with an empty cache, 2.6 GB on disk.
 - During one recording a monitor sampled the Windows desktop every 20 ms. The pointer, the foreground window and the keyboard focus did not change, and no window appeared.
 
+- Learning, with three invented users: the preset was 16 to 47% away from their figures. After 500 clicks and 10000 keys the plans were 4 to 7% away, after ten times as much 3 to 4%.
+
 More, including runs where an agent wrote the flow: [benchmarks](./docs/en/BENCHMARKS.md).
 
 ## Limits
@@ -171,6 +193,7 @@ More, including runs where an agent wrote the flow: [benchmarks](./docs/en/BENCH
 - We have not tried it on macOS. On Apple silicon the image is built for ARM, and Wine will not run ordinary Windows programs there.
 - There is no sound, zoom, caption or editing. Use a video editor on the MP4.
 - The pointer and typing imitate a person's timing. A clip is still a scripted recording: `verdict.json` says so, and you should too when somebody asks how it was made.
+- Learning your habits needs Windows for the recorder. A profile can be made and used on any system. It has been tested with invented users only, not yet with real people.
 - The [real Windows desktop mode](./docs/en/WINDOWS-DESKTOP.md) takes over the PC's mouse and keyboard, and its takes are not checked. It is off unless you pass `--real-desktop`.
 
 ## How it compares
@@ -195,6 +218,7 @@ Pick a screen recorder when you want to present something yourself and polish it
 | Flow file: settings, calls, text, pacing | [FLOW.md](./docs/en/FLOW.md) |
 | Commands, options, output files, exit codes | [CLI.md](./docs/en/CLI.md) |
 | Mouse and typing model | [MOTION.md](./docs/en/MOTION.md) |
+| What `realrec learn` records, how it learns, how to delete it | [LEARNING.md](./docs/en/LEARNING.md) |
 | All checks with their limits and reasons | [CHECKS.md](./docs/en/CHECKS.md) |
 | Container, networks, your own image, Wine | [CONTAINER.md](./docs/en/CONTAINER.md) |
 | Recording the real Windows desktop | [WINDOWS-DESKTOP.md](./docs/en/WINDOWS-DESKTOP.md) |

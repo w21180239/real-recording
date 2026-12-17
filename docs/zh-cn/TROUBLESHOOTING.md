@@ -49,4 +49,17 @@
 | `no answer from http://... after 120 s` | 服务器没起来。`apps.log` 里有它打印的内容。它监听的端口必须和 `URL` 里的一致 |
 | `no window after 60 s` | 程序一启动就结束了。看 `apps.log`，常常是缺包 |
 
+## 学习功能
+
+| 信息或现象 | 原因和解决办法 |
+| --- | --- |
+| `The recorder runs only on Windows in this version` | 在其他系统上，可以使用在 Windows 上生成的 profile：`--profile FILE` |
+| `NOT STARTED` | 没有人同意。在终端里运行 `realrec learn start` 并输入 yes |
+| 杀毒软件对 `pythonw.exe` 或 `learn.py` 报警，或把它停掉 | 记录器在后台监听输入，和键盘记录木马的做法一样。它保存什么、怎么核实，见 [LEARNING.md](./LEARNING.md)。确实想用再放行 |
+| `status` 显示 `NOT RUNNING` | 它被外部停掉，或者出错了。数据文件夹里的 `error.txt` 写了出错位置；`realrec learn start` 可以重新启动 |
+| 更新或移动文件夹之后不再运行 | 自动启动项指向旧的那份。用新的那份运行一次 `realrec learn start` |
+| 明明在运行，却显示 `No profile yet` | 鼠标数据在累计移动 10 分钟后才算数，键盘要两块、每块 500 个键。只使用 150 px 以上、以点击结束的移动 |
+| `--speed me` 报 `this machine has none` | 同上；也可能记录时用的是 Microsoft Store 里的 Python，它有自己单独的一份文件夹。两边请用同一个 Python |
+| flow 没改，片段却变了 | profile 重新拟合过。`--speed fast` 使用预设，`--profile out/verdict.json` 使用以前某段片段的 profile，`realrec learn rollback` 回到上一份 |
+
 如果这里没有你看到的信息，请开一个 [issue](https://github.com/w21180239/realrecording/issues)，附上 flow 和打印出来的全部内容。
