@@ -186,6 +186,13 @@ class RecorderTest(unittest.TestCase):
             self.assertRegex(rule, "^" + rights)
             self.assertEqual(rule.count("(A;"), 1, rule)
 
+    def test_starts_also_where_nothing_may_leave_the_job(self):
+        with mock.patch.object(li.subprocess, "Popen", side_effect=[PermissionError(5), None]) as popen, \
+                mock.patch.object(li, "running", return_value=True), redirect_stdout(io.StringIO()) as said:
+            li.start(self.home)
+        self.assertEqual(popen.call_count, 2)
+        self.assertIn("may end the recorder", said.getvalue())
+
     def test_the_autostart_command_is_this_recorder_without_a_window(self):
         python, script, run = li.command()
         self.assertTrue(python.endswith("pythonw.exe") and Path(script).samefile(learn.__file__) and run == "run")

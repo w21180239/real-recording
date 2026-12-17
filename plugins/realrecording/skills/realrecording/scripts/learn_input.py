@@ -346,7 +346,12 @@ def running():
 
 
 def start(home):
-    subprocess.Popen(command(), creationflags=0x00000008 | 0x01000000, close_fds=True)
+    detached, own_job = 0x00000008, 0x01000000
+    try:
+        subprocess.Popen(command(), creationflags=detached | own_job, close_fds=True)
+    except PermissionError:  # some terminals, agents and CI runners keep what they start in their job
+        subprocess.Popen(command(), creationflags=detached, close_fds=True)
+        print("NOTE: the program you ran this from may end the recorder when it closes. After the next logon it runs on its own.")
     for _ in range(50):
         if running():
             return
