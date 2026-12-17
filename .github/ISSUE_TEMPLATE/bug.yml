@@ -1,0 +1,49 @@
+name: Bug report
+description: A clip that looks wrong, a check that passed or failed when it should not, or a command that broke
+labels: [bug]
+body:
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of realrec doctor
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS, and where Docker runs
+      placeholder: Windows 11 with Docker in WSL, macOS 15 with Docker Desktop, Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: realrec version
+      description: Output of `realrec --version`
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: flow
+    attributes:
+      label: The flow file
+      description: The shortest flow that shows the problem. Remove anything private.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: printed
+    attributes:
+      label: What realrec printed
+      description: All lines, with the `FAIL` line if there is one. For a clip that passed and still looks wrong, add verdict.json.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What you expected and what you saw, with the second in the clip. Look through a clip for private data before you attach it.
+    validations:
+      required: true
