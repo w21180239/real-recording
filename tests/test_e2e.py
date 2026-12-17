@@ -1,6 +1,6 @@
 """End to end in the container: REALREC_E2E=1 python -m unittest discover -s tests -p "test_e2e.py"
 
-About three minutes; needs Docker and the recorder image. Uses the sample apps and flows of evals/.
+About ten minutes; needs Docker and the recorder image. Uses the sample apps and flows of evals/.
 Each broken flow or take must be refused for the right reason.
 """
 import json
@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REALREC = ROOT / "plugins/realrecording/skills/realrecording/scripts/realrec.py"
+sys.path[:0] = [str(REALREC.parent), str(ROOT / "tests")]
 APPS, FLOWS = ROOT / "evals/apps", ROOT / "evals/flows"
 
 
@@ -71,7 +72,8 @@ class EndToEndTest(unittest.TestCase):
     def clip(self, flow, *args):
         """(exit code, printed lines, verdict)."""
         r = subprocess.run([sys.executable, str(REALREC), str(flow), "--out", str(self.out), *args],
-                           capture_output=True, text=True, encoding="utf-8")
+                           capture_output=True, text=True, encoding="utf-8",
+                           env={**os.environ, "REALREC_DATA": self.tmp.name})  # not this machine's own profile
         lines = r.stdout.strip().splitlines()
         self.assertLessEqual(len(lines), 10, r.stdout)
         note = self.out / "verdict.json"
@@ -98,6 +100,24 @@ class EndToEndTest(unittest.TestCase):
     def test_linux_program(self):
         code, lines, _ = self.clip(FLOWS / "labels.py")
         self.assertEqual(code, 0, lines)
+
+    def test_profile(self):
+        """A clip that moves and types like an invented user."""
+        import habits
+        import learn_fit
+        import synthetic_users as su
+        user = su.USERS["quick and sloppy"]
+        mouse, typing = learn_fit.fit_mouse(su.seen_moves(user, 300, 1))[0], learn_fit.fit_typing(su.seen_keys(user, 6000, 1))[0]
+        profile = {"name": habits.name_of(mouse, typing), "mouse": mouse, "typing": typing}
+        path = Path(self.tmp.name) / "profile.json"
+        path.write_text(json.dumps(profile))
+        code, lines, verdict = self.clip(FLOWS / "stock.py", "--with", str(APPS / "stock"), "--url", str(APPS / "stock/index.html"), "--profile", str(path))
+        self.assertEqual((code, lines[-1][:4]), (0, "PASS"), lines)
+        self.assertIn("still a scripted recording", lines[0])
+        self.assertEqual((verdict["speed"], verdict["profile"]), ("me", habits.checked(profile)))
+        self.assertTrue(verdict["origin"].startswith("Scripted recording"))
+        wpm = [a["wpm"] for a in json.loads((self.out / "take/clip/actions.json").read_text())["actions"] if a["k"] == "type" and a["chars"] >= 20]
+        self.assertTrue(all(abs(v - typing["wpm"]) < 0.05 * typing["wpm"] for v in wpm), wpm)
 
     def test_wrong_selector_is_found_before_recording(self):
         code, lines, _ = self.clip(self.flow("stock.py", '"#save"', '"#store"'), "--url", str(APPS / "stock/index.html"))

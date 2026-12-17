@@ -2,7 +2,7 @@
 
 The window goes to a virtual display (docs/en/WINDOWS-DESKTOP.md); the input is the system's own.
 
-  python record.py flow.py --out takes/1 --seed 7 [--speed fast|faster] [--rehearse] [--idle 300] [--max-wait 120]
+  python record.py flow.py --out takes/1 --seed 7 [--speed fast|faster|me] [--rehearse] [--idle 300] [--max-wait 120]
   python record.py flow.py --out takes/2 --again takes/1/take.json --set NAME=value
 
 The flow is a Python file (see SKILL.md):
@@ -254,7 +254,7 @@ def take(flow, args, out):
     name = None if web else Path(flow.LAUNCH[0]).name.lower()
     moved = False
     try:
-        with hi.Hand(args.seed, args.speed) as hand:
+        with hi.Hand(args.seed, args.speed, args.habits) as hand:
             print(f"SEED {hand.seed}", flush=True)
             check = capture_script("find-vdd.ps1", "-Check")
             vdd = re.search(r"confirmed: adapter=(\d+) output_idx=(\d+)", check)
@@ -328,7 +328,7 @@ def take(flow, args, out):
                 length = ended - ui.t0
                 lead = ui.t0 - started - 1.1 if ff else 0  # from the start of the clip to t0
                 (out / "take.json").write_text(json.dumps({
-                    "flow": str(Path(args.flow).resolve()), "url": web, "seed": hand.seed, "speed": args.speed, "fps": args.fps,
+                    "flow": str(Path(args.flow).resolve()), "url": web, "seed": hand.seed, "speed": args.speed, "habits": args.habits, "fps": args.fps,
                     "window": [mi.work.right - mi.work.left, mi.work.bottom - mi.work.top],
                     "scale": getattr(flow, "SCALE", 1.25) if web else None, "values": getattr(flow, "VALUES", {}),
                     "marks": [[name, round(lead + t, 2)] for name, t in ui.marks]}, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -371,7 +371,8 @@ def common_arguments(doc):
     ap.add_argument("flow")
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, help="same seed, same planned motion and typing")
-    ap.add_argument("--speed", choices=hi.SPEEDS, default=hi.DEFAULT_SPEED, help="mouse and typing speed")
+    ap.add_argument("--speed", choices=[*hi.SPEEDS, hi.ME], default=hi.DEFAULT_SPEED, help="mouse and typing speed; me needs --profile")
+    ap.add_argument("--profile", help="a profile made by realrec learn, for --speed me")
     ap.add_argument("--again", help="take.json of an earlier take: same seed, speed, fps, url and values")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE", help="change one of the flow's VALUES")
     ap.add_argument("--url", help="open this instead of the flow's URL")
@@ -381,18 +382,24 @@ def common_arguments(doc):
 
 
 def load_settings(args):
-    """The flow with --again, --set and --url applied; --again also fills seed, speed and fps."""
+    """The flow with --again, --set and --url applied; --again also fills seed, speed, profile and fps."""
     flow = load_flow(args.flow)
     values, old = getattr(flow, "VALUES", {}), {}
+    args.habits = getattr(args, "habits", None)  # the studio hands it over ready
+    if getattr(args, "profile", None):
+        import habits
+        args.habits, args.speed = habits.load(args.profile), hi.ME
     if args.again:
         old = json.loads(Path(args.again).read_text(encoding="utf-8"))
-        args.seed, args.speed, args.fps = old["seed"], old["speed"], old["fps"]
+        args.seed, args.speed, args.habits, args.fps = old["seed"], old["speed"], old.get("habits"), old["fps"]
         values.update(old["values"])
     for item in args.set:
         name, _, value = item.partition("=")
         if name not in values:
             sys.exit(f"the flow has no VALUES[{name!r}]")
         values[name] = value
+    if args.speed == hi.ME and not args.habits:
+        sys.exit("--speed me needs --profile FILE")
     if hasattr(flow, "URL"):
         flow.URL = args.url or old.get("url") or flow.URL
     return flow

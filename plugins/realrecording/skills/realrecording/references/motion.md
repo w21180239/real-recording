@@ -11,6 +11,10 @@
 
 A longer move is one very fast curved throw (about 0.21 s at any distance; far targets are reached by going faster) that lands beside the target, then slower corrections: usually one, sometimes two, and none mostly at short or medium distance. When a correction turns off to the side it starts before the throw has ended, so the path bends instead of making a corner. The landing error grows with distance, and a small target takes longer. Moves under 120 px are one stroke. There is no tremor or per-point noise: at 60 fps it only shows as jitter. Change or add presets in `SPEEDS` in `human_input.py`. The speeds were set by eye and from a small log of real desktop mouse use; published figures are slower. `tests/test_plan.py` pins the plans, so a changed look is a deliberate one.
 
+## The user's own timing
+
+`realrec.py learn` (Windows) records how the user moves and types, never which keys, and fits a profile. Never start it on your own initiative: it needs the user's explicit wish, then `learn start --yes`. If this machine has a profile, clips use it and print `SPEED me`; `--speed fast` gives the preset. To repeat such a clip use `--profile out/verdict.json` with its seed. It stays a scripted recording: say that the timing was modelled on the user, never that the user recorded it. `learn show` tells how close it is, `learn --help` the rest.
+
 ## Checking the motion
 
 - `realrec.py track out/clip.mp4` finds the pointer in every frame of the finished video and prints, per move, duration, throw time, distance left after the throw, corrections, curve and peak speed. `actions.json` has the planned values under the same names. Over text and selections the pointer is hard to find; missing frames are filled in between, so check such a move against `actions.json`. `--text X,Y,W,H --chars N --from S --to S` adds the typing speed seen on screen. Needs ffmpeg, `numpy` and `opencv-python-headless`.

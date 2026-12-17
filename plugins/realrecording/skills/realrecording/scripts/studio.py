@@ -142,7 +142,7 @@ class Studio:
         stage("dry: app started")
         hi.time, ui = FastClock(times), None
         try:
-            with rx.X11Hand(seed, args.speed) as hand:
+            with rx.X11Hand(seed, args.speed, args.habits) as hand:
                 watch = WindowWatch(getattr(flow, "WINDOWS", []))
                 try:
                     ui = app.open(hand, OUT, patience)
@@ -182,7 +182,7 @@ class Studio:
         flow, args, app = self.begin(url, seed, True)
         stage("take: app started")
         try:
-            with rx.X11Hand(seed, args.speed) as hand:
+            with rx.X11Hand(seed, args.speed, args.habits) as hand:
                 ui = app.open(hand, out, 10)
                 stage("take: page ready")
                 watch = WindowWatch(getattr(flow, "WINDOWS", []))
@@ -330,7 +330,7 @@ def look(studio):
     """A picture of the app as the flow finds it, and the controls by name."""
     flow, args, app = studio.begin(studio.job.targets[0][1], studio.job.seed, True)
     try:
-        with rx.X11Hand(args.seed, args.speed) as hand:
+        with rx.X11Hand(args.seed, args.speed, args.habits) as hand:
             ui = app.open(hand, OUT, 10)
             time.sleep(0.3)
             img = hand.root.get_image(0, 0, studio.screen.w, studio.screen.h, X.ZPixmap, 0xFFFFFFFF)
@@ -352,6 +352,9 @@ def main():
     except Exception as e:
         traceback.print_exc()
         got = {"pass": False, "kind": "machine", "reason": " ".join(str(e).split())[:300]}
+    got["speed"] = job.speed
+    if job.habits:
+        got["profile"] = job.habits  # realrec --profile verdict.json plans the same again
     got["seconds_in_container"] = round(time.time() - T0, 1)
     (OUT / "verdict.json").write_text(json.dumps(got, indent=1, ensure_ascii=False), encoding="utf-8")
     if got["pass"]:

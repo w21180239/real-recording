@@ -1,6 +1,6 @@
 """Record one take of a flow on a virtual X display: Linux, usually inside record_container.py's container.
 
-  python record_x11.py flow.py --out takes/1 --seed 7 [--speed fast|faster] [--serve "CMD"] [--size 1920x1080]
+  python record_x11.py flow.py --out takes/1 --seed 7 [--speed fast|faster|me] [--serve "CMD"] [--size 1920x1080]
 
 Same flow files, planners and output as record.py. Nobody else uses the display, so there is no idle
 wait and no input guard. --serve starts the app first and waits until the flow's URL answers.
@@ -365,7 +365,7 @@ def perform(screen, ui, flow, args, out, capture=True):
         ff.wait(30)
         screen.running.remove(ff)
     web = getattr(flow, "URL", None)
-    note = {"flow": str(Path(args.flow).resolve()), "url": web, "seed": hand.seed, "speed": args.speed, "fps": args.fps,
+    note = {"flow": str(Path(args.flow).resolve()), "url": web, "seed": hand.seed, "speed": args.speed, "habits": args.habits, "fps": args.fps,
             "window": [screen.w, screen.h], "scale": getattr(flow, "SCALE", 1.25) if web else None, "values": getattr(flow, "VALUES", {}),
             "marks": [[n, round(LEAD + t, 2)] for n, t in ui.marks]}
     (out / "actions.json").write_text(json.dumps({"seed": hand.seed, "speed": args.speed, "seconds": round(length, 1),
@@ -380,7 +380,7 @@ def take(flow, args, out):
     try:
         screen = Screen(args.size, logs)
         app = App(screen, flow, args.serve, args.user)
-        with X11Hand(args.seed, args.speed) as hand:
+        with X11Hand(args.seed, args.speed, args.habits) as hand:
             print(f"SEED {hand.seed}", flush=True)
             ui = app.open(hand, out)
             print(f"WINDOW {app.title}", flush=True)

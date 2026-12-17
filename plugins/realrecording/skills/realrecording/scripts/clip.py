@@ -4,6 +4,7 @@
   realrec flow.py --out out --look     out/look.png and the names of the controls, to write a flow from
   realrec flow.py --out out --dry      lint and dry run only, seconds
   realrec doctor                       what is missing on this machine, and builds the recorder image
+  realrec learn                        off by default: learn how you move and type (realrec learn --help)
   realrec track|pair|measure --help    measure a finished clip, put two takes side by side, print the planners' numbers
 A flow with BEFORE and AFTER (or --before, --after) gives before.mp4, after.mp4 and pair.png.
 
@@ -23,6 +24,7 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import habits
 import human_input as hi
 import lint
 import record_container as rc
@@ -41,7 +43,8 @@ def options():
     ap.add_argument("--dry", action="store_true", help="only lint and dry run")
     ap.add_argument("--seed", type=int, default=7, help="same seed, same planned motion and typing")
     ap.add_argument("--tries", type=int, default=5, help="takes at most, each with the next seed (default 5)")
-    ap.add_argument("--speed", choices=hi.SPEEDS, default=hi.DEFAULT_SPEED)
+    ap.add_argument("--speed", choices=[*hi.SPEEDS, hi.ME], help="me: like this machine's user, from realrec learn; the default once there is a profile, otherwise fast")
+    ap.add_argument("--profile", metavar="FILE", help="a profile from another machine, or the verdict.json of an earlier clip: plan with that one")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE", help="change one of the flow's VALUES")
     ap.add_argument("--url", help="instead of the flow's URL")
     ap.add_argument("--before", help="the build with the bug")
@@ -71,6 +74,26 @@ def find(path, flow):
         if (place / path).exists():
             return (place / path).resolve()
     fail(2, f"{path} does not exist beside {flow.name} or in {Path.cwd()}")
+
+
+def speed_of(args):
+    """(speed, profile). A machine with a profile uses it unless told otherwise."""
+    if args.profile:
+        if args.speed in hi.SPEEDS:
+            fail(2, f"--profile is for --speed me, not {args.speed}")
+        try:
+            return hi.ME, habits.load(args.profile)
+        except (OSError, ValueError) as e:
+            fail(2, f"no profile in {args.profile}: {e}")
+    if args.speed in hi.SPEEDS:
+        return args.speed, None
+    try:
+        mine = habits.current()
+    except (OSError, ValueError) as e:
+        fail(2, f"the profile of this machine cannot be read ({e})\n     -> {HOW} learn fit, or --speed fast")
+    if not mine and args.speed:
+        fail(2, f"--speed me needs a profile, and this machine has none\n     -> {HOW} learn --help, or --speed fast")
+    return (hi.ME, mine) if mine else (hi.DEFAULT_SPEED, None)
 
 
 def served(url, flow, files):
@@ -120,8 +143,12 @@ def main():
         fail(2, f"{flow.name}: " + "\n     ".join(problems))
     if not hasattr(tarfile, "data_filter"):
         fail(4, f"Python {sys.version.split()[0]} is too old: 3.10.12, 3.11.4, or 3.12 and later")
+    args.speed, profile = speed_of(args)
+    if profile:
+        print(f"SPEED me: timing modelled on the profile {profile['name']}, still a scripted recording (--speed fast for the preset)", flush=True)
     if args.real_desktop:
         cmd = [sys.executable, str(HERE / "record.py"), str(flow), "--out", str(out), "--seed", str(args.seed), "--speed", args.speed]
+        cmd += ["--profile", str(args.profile or habits.folder() / "profile.json")] if profile else []
         if subprocess.run(cmd + (["--url", args.url] if args.url else [])).returncode:
             fail(1, "record.py stopped, see above")
         print(f"RECORDED, NOT CHECKED {out / 'take.mp4'}: run {HOW} track on it and look at the frames")
@@ -146,7 +173,7 @@ def main():
     for _, url in targets:
         if url and "://" in url and not own and not serve and network == "bridge" and urlsplit(url).hostname in ("localhost", "127.0.0.1"):
             fail(2, f"nothing answers {url} inside the container: give the path of the HTML file as URL, or SERVE, or NETWORK = \"host\"")
-    job = {"flow": f"/work/{flow.name}", "targets": targets, "static": own, "serve": serve, "user": "viewer", "seed": args.seed, "again": None,
+    job = {"flow": f"/work/{flow.name}", "targets": targets, "static": own, "serve": serve, "user": "viewer", "seed": args.seed, "again": None, "habits": profile,
            **{k: getattr(args, k) for k in ("speed", "set", "size", "fps", "grab", "tries", "look", "dry", "keep_raw")}}
     files["rec/job.json"] = json.dumps(job).encode()
     out.mkdir(parents=True, exist_ok=True)

@@ -24,7 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DOCKERFILE = HERE.parent / "container/Dockerfile"
 LABEL = "realrecording.recipe"
-PARTS = "human_input.py", "record.py", "record_x11.py", "finish.py", "track.py", "widgets.py", "humantype.mjs"
+PARTS = "human_input.py", "habits.py", "record.py", "record_x11.py", "finish.py", "track.py", "widgets.py", "humantype.mjs"
 
 
 def find_docker():

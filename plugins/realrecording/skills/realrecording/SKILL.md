@@ -45,13 +45,13 @@ def perform(ui):
 
 ## Read only when
 
-The above is enough for clicking and typing.
-
 | you need | file |
 |---|---|
 | drag, scroll, hotkeys, paste, Chinese text, retakes with changed values | `references/flow.md` |
 | your own app image, another container's network, WebGL, Wine, one-frame flashes | `references/container.md` |
 | a program that runs only on Windows, or the picture must show Windows | `references/windows.md` |
-| speed presets, measuring motion | `references/motion.md` |
+| speeds, the user's profile, measuring motion | `references/motion.md` |
+
+`realrec.py learn` records the user's own habits: start it only when the user asks for it.
 
 Broken setup: `python <this folder>/scripts/realrec.py doctor`.

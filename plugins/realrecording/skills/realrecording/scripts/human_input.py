@@ -30,6 +30,12 @@ SHORT_MOVE = 120  # px; a shorter move is one stroke
 # wpm is effective: first to last key, pauses and corrections included. mouse scales move durations.
 SPEEDS = {"fast": {"wpm": 95, "mouse": 1.0}, "faster": {"wpm": 120, "mouse": 0.8}}
 DEFAULT_SPEED = "fast"
+ME = "me"  # the speed that takes its numbers from a personal profile
+
+# What a personal profile changes (habits.py, learn_fit.py). For the mouse factors on the model below; this is the preset.
+PLAIN = dict.fromkeys(("near", "far", "spread", "throw", "miss", "hit", "two", "bend", "skew", "dwell", "dwell_spread", "hold", "hold_spread"), 1)
+# For typing the figures themselves: learn_fit.TYPING says what they are. These are the preset's, measured on 400 plans.
+TYPED = {"wpm": 95, "fixes": 1.9, "redo": 0.11, "hold": 75, "hold_spread": 0.28, "overlap": 23, "word_start": 1.35, "rhythm": 0.4}
 
 
 # --- planners ---------------------------------------------------------------------------------
@@ -49,29 +55,40 @@ def _turn(a, b):
     return math.remainder(a - b, 2 * math.pi)
 
 
-def plan_move(rng, x0, y0, x1, y1, size=40, scale=1.0, care=1.0, loose=False):
+def _odds(p, k):
+    """The share p with its odds times k."""
+    return p if k == 1 else k * p / (1 - p + k * p)
+
+
+def plan_move(rng, x0, y0, x1, y1, size=40, scale=1.0, care=1.0, loose=False, habits=PLAIN):
     """[(seconds, x, y), ...]: one fast curved throw that lands beside the target, then none to two
     slower corrections. size: px across the target; small ones take longer and more corrections.
     scale multiplies durations, care divides the misses and the curve. loose: anywhere near (x1, y1) will do, so one
-    unhurried stroke, now and then with a small drift at its end."""
+    unhurried stroke, now and then with a small drift at its end. habits: a profile's mouse part."""
     dx, dy = x1 - x0, y1 - y0
     dist = math.hypot(dx, dy)
     if dist < 2:
         return [(0.0, x0, y0), (TICK, x1, y1)]
-    size = _clip(size, 12, 200)
+    size, own = _clip(size, 12, 200), habits
+    reach = _clip(math.log(dist / 250) / math.log(2.8), 0, 1)  # from 250 to 700 px the far factor takes over
+    pace = own["near"] ** (1 - reach) * own["far"] ** reach
+    if own["spread"] > 1:
+        pace = max(min(pace, 0.5), pace * _clip(rng.lognormvariate(0, 0.3 * (own["spread"] - 1)), 0.75, 1.7))
+    scale *= pace  # never under half the preset: the recorder then drops frames, and an eye loses the pointer
     # Distance is covered by going faster: past 500 px the throw takes no longer.
-    first = 0.23 * min(1, dist / 500) ** 0.2 * _clip(rng.lognormvariate(0, 0.13), 0.75, 1.35)
+    first = 0.23 * min(1, dist / 500) ** 0.2 * _clip(rng.lognormvariate(0, 0.13 * min(1, own["spread"])), 0.75, 1.35) * own["throw"]
     small = _clip(1 - (size - 20) / 60, 0, 1)
     draw = rng.random()
     far = _clip((dist - 450) / 250, 0, 1)
-    if loose or dist < SHORT_MOVE or draw < (0.14 - 0.08 * small) * (1 - 0.85 * far):
+    if loose or dist < SHORT_MOVE or draw < _odds((0.14 - 0.08 * small) * (1 - 0.85 * far), own["hit"]):
         fixes = 0  # a long throw seldom hits at once
     else:
-        fixes = 1 if draw < 0.80 - 0.14 * small else 2
+        most = 0.80 - 0.14 * small
+        fixes = 1 if draw < (most if own["two"] == 1 else 1 - _odds(1 - most, own["two"])) else 2
     ends, legs, t = [], [], 0.0
     if fixes:
         # The miss scatters around the target and grows with distance; most throws fall short.
-        miss = _clip(0.14 * rng.lognormvariate(0, 0.55) * dist / care, 8, min(0.3 * dist, 170))
+        miss = _clip(0.14 * own["miss"] * rng.lognormvariate(0, 0.55) * dist / care, 8, min(0.3 * dist, 170 * max(1, own["miss"])))
         past = rng.random() < 0.15
         miss *= 0.5 if past else 1  # running past costs the way back, so it is kept smaller
         turn = math.atan2(dy, dx) + (0 if past else math.pi) + _clip(rng.gauss(0, 0.35), -0.6, 0.6)
@@ -91,8 +108,9 @@ def plan_move(rng, x0, y0, x1, y1, size=40, scale=1.0, care=1.0, loose=False):
         span = math.hypot(bx - ax, by - ay)
         if i == 0:
             a, b = 0.0, first
-            bend = _clip(rng.gauss(0, 0.1), -0.19, 0.19) / care if dist >= SHORT_MOVE else rng.gauss(0, 0.02)
-            skew = rng.uniform(0.72, 0.92) if fixes else rng.uniform(0.56, 0.7)
+            wide = max(1, own["bend"])
+            bend = _clip(rng.gauss(0, 0.1 * own["bend"]), -0.19 * wide, 0.19 * wide) / care if dist >= SHORT_MOVE else rng.gauss(0, 0.02)
+            skew = (rng.uniform(0.72, 0.92) if fixes else rng.uniform(0.56, 0.7)) * own["skew"]
             if len(ends) > 1:
                 # Arc towards the side from which the correction continues, not away from it.
                 swing = _turn(math.atan2(y1 - by, x1 - bx), math.atan2(by - ay, bx - ax))
@@ -103,7 +121,10 @@ def plan_move(rng, x0, y0, x1, y1, size=40, scale=1.0, care=1.0, loose=False):
             # From overlapping the end of the stroke before to a short hesitation.
             a = t + (rng.uniform(-0.05, 0.16) if i == 1 else rng.uniform(-0.03, 0.06))
             corner = abs(_turn(math.atan2(by - ay, bx - ax), heading))
-            if i == 1 and (loose or 0.35 < corner < 2.4):
+            # Somebody who seldom hits at once (hit under 1) also stops more clearly before correcting.
+            stops = max(0, 1 - own["hit"])
+            a += 0.06 * stops
+            if i == 1 and (loose or 0.35 < corner < 2.4) and not (stops and rng.random() < stops):
                 a = t - rng.uniform(0.3, 0.45) * first  # still moving: round the corner, do not stop in it
             b = a + (0.27 if i == 1 else 0.14) * rng.uniform(0.8, 1.25) + 0.022 * math.log2(1 + span / size)
             bend, skew = _clip(rng.gauss(0, 0.08), -0.16, 0.16), rng.uniform(0.75, 1.0)
@@ -162,12 +183,19 @@ def shape(points, still=40):
             "peak": round(v[top]), "peak_at": round(100 * top / len(v))}
 
 
-def pause_before_click(rng, scale=1.0):
-    return _clip(rng.lognormvariate(math.log(0.11), 0.4), 0.055, 0.22) * scale
+def _about(rng, middle, sigma, lo, hi, wide):
+    """Lognormal around middle, its spread and limits widened together."""
+    if wide != 1:
+        lo, hi = middle * (lo / middle) ** max(1, wide), middle * (hi / middle) ** max(1, wide)
+    return _clip(rng.lognormvariate(math.log(middle), sigma * wide), lo, hi)
 
 
-def button_hold(rng):
-    return _clip(rng.lognormvariate(math.log(0.083), 0.15), 0.055, 0.14)
+def pause_before_click(rng, scale=1.0, habits=PLAIN):
+    return _about(rng, 0.11, 0.4, 0.055, 0.22, habits["dwell_spread"]) * scale * habits["dwell"]
+
+
+def button_hold(rng, habits=PLAIN):
+    return _about(rng, 0.083, 0.15, 0.055, 0.14, habits["hold_spread"]) * habits["hold"]
 
 
 def plan_scroll(rng, notches):
@@ -190,13 +218,20 @@ def humantype_script():
     return str(Path(__file__).resolve().with_name("humantype.mjs"))
 
 
-def set_pace(events, text, wpm, rng):
+def _one_finger(a, b):
+    """The next key waits until this one is up: the same key again, or after Backspace."""
+    return a["k"] == "back" or a["k"] == b["k"] and a.get("ch", "").lower() == b.get("ch", "").lower()
+
+
+def set_pace(events, text, wpm, rng, habits=None):
     """Shorten the long pauses, then scale gaps and holds together until the text takes the time
-    `wpm` says. One factor for both keeps the word rhythm and the rollover."""
+    `wpm` says. One factor for both keeps the word rhythm and the rollover. habits: a profile's typing part."""
     mid = sorted(e["gap"] for e in events)[len(events) // 2]
     for e in events:
         if e["k"] in ("char", "back") and e["gap"] > 2 * mid:
             e["gap"] = 2 * mid + (e["gap"] - 2 * mid) * 0.25
+    if habits:
+        _own_rhythm(events, habits)
     typed = [e for e in events if e["k"] in ("char", "back")]
     if len(typed) == len(events) > 1:
         # Corrections count against the time of prose, and take extra time in a short value.
@@ -207,18 +242,50 @@ def set_pace(events, text, wpm, rng):
         factor = 72 / wpm  # one key, or with pastes: the usual factor for prose
     for e in typed:
         e["gap"] = max(22, e["gap"] * factor)
-        e["hold"] = max(28, e["hold"] * factor)
+        e["hold"] = max(28, e["hold"] * factor if not habits else
+                        habits["hold"] * (e["hold"] / MODEL_HOLD) ** (habits["hold_spread"] / TYPED["hold_spread"]))
+    if habits:
+        _own_overlap(events, habits, rng)
     for a, b in zip(events, events[1:]):
-        same = a["k"] == b["k"] and a.get("ch", "").lower() == b.get("ch", "").lower()
-        if "hold" in a and (same or a["k"] == "back"):
+        if "hold" in a and _one_finger(a, b):
             a["hold"] = min(a["hold"], b["gap"] * 0.75)
     return events
 
 
-def plan_typing(text, seed, paste_code=False, wpm=SPEEDS[DEFAULT_SPEED]["wpm"], **knobs):
+# Of humantype.mjs at its own speed: median key hold and gap inside a word, and how its two error settings
+# turn into corrections per 100 keys.
+MODEL_HOLD, MODEL_GAP = 100, 140
+SLIPS, WORDS = 94, 10.5
+
+
+def _own_rhythm(events, habits):
+    """The user's unevenness inside words and their wait at the start of one."""
+    before = ""
+    for e in events:
+        ch = e.get("ch", "") if e["k"] == "char" else ""
+        if before.isalpha() and ch.isalpha():
+            e["gap"] = MODEL_GAP * (e["gap"] / MODEL_GAP) ** (habits["rhythm"] / TYPED["rhythm"])
+        elif before == " " and ch.isalpha():
+            e["gap"] *= habits["word_start"] / TYPED["word_start"]
+        before = ch
+
+
+def _own_overlap(events, habits, rng):
+    """Let as many keys overlap the next one as the user does; those that nearly do come first."""
+    pairs = [(a, b) for a, b in zip(events, events[1:]) if a["k"] == "char" and b["k"] == "char" and not _one_finger(a, b)]
+    want = int(habits["overlap"] / 100 * (len(events) - 1) + rng.random())
+    for i, (a, b) in enumerate(sorted(pairs, key=lambda p: p[1]["gap"] / p[0]["hold"])):
+        if i < want and a["hold"] <= b["gap"]:
+            a["hold"] = min(b["gap"] * rng.uniform(1.03, 1.3), 2 * habits["hold"])
+        elif i >= want and a["hold"] > b["gap"]:
+            a["hold"] = b["gap"] * rng.uniform(0.8, 0.98)
+
+
+def plan_typing(text, seed, paste_code=False, wpm=SPEEDS[DEFAULT_SPEED]["wpm"], habits=None, **knobs):
     """Key events from human-typing, paced to an effective wpm: {k, ch|text, gap, hold}. Other knobs
     are its flags (typo, retype, think)."""
-    knobs = {"think": 0.01, **knobs}
+    own = {"typo": habits["fixes"] / SLIPS, "retype": habits["redo"] / WORDS} if habits else {}
+    knobs = {"think": 0.01, **own, **knobs}
     body = text.rstrip("\n")  # the planner drops newlines at the end
     fd, name = tempfile.mkstemp(suffix=".txt")
     try:
@@ -237,7 +304,7 @@ def plan_typing(text, seed, paste_code=False, wpm=SPEEDS[DEFAULT_SPEED]["wpm"], 
     events = events["events"] if isinstance(events, dict) else events
     rng = random.Random(seed)
     events += [{"k": "char", "ch": "\n", "gap": rng.uniform(120, 260), "hold": rng.uniform(60, 100)} for _ in text[len(body):]]
-    return set_pace(events, text, wpm, rng)
+    return set_pace(events, text, wpm, rng, habits)
 
 
 # --- system input -----------------------------------------------------------------------------
@@ -319,8 +386,13 @@ class Hand:
     every key and button on the way out."""
     vk = VK
 
-    def __init__(self, seed=None, speed=DEFAULT_SPEED):
-        self.speed, self.t0 = SPEEDS[speed], time.perf_counter()
+    def __init__(self, seed=None, speed=DEFAULT_SPEED, habits=None):
+        """habits: a checked profile (habits.py), for the speed "me"; a part it lacks is the preset's."""
+        self.speed, self.t0 = SPEEDS[DEFAULT_SPEED if speed == ME else speed], time.perf_counter()
+        habits = (speed == ME and habits) or {}
+        self.mouse_habits, self.typing_habits = habits.get("mouse") or PLAIN, habits.get("typing")
+        if self.typing_habits:
+            self.speed = {**self.speed, "wpm": self.typing_habits["wpm"]}
         self.seed = random.SystemRandom().randrange(1 << 30) if seed is None else seed
         self.rng = random.Random(self.seed)
         self.down, self.button, self.at, self.foreign = {}, False, None, None
@@ -415,7 +487,7 @@ class Hand:
     def move(self, x, y, size=40, slow=1.0, care=1.0, loose=False):
         self.check()
         x0, y0 = self.at or cursor()
-        plan = plan_move(self.rng, x0, y0, x, y, size, self.speed["mouse"] * slow, care, loose)
+        plan = plan_move(self.rng, x0, y0, x, y, size, self.speed["mouse"] * slow, care, loose, self.mouse_habits)
         self.note("move", **(shape(plan) or {}))
         t0, late = time.perf_counter(), 0.0
         for t, px, py in plan:
@@ -435,13 +507,13 @@ class Hand:
 
     def click(self, x, y, size=40, times=1):
         self.move(x, y, size)
-        self.wait(pause_before_click(self.rng, self.speed["mouse"]))
+        self.wait(pause_before_click(self.rng, self.speed["mouse"], self.mouse_habits))
         self.note("click")
         for i in range(times):
             if i:
                 self.wait(0.08, 0.14)
             self.press()
-            time.sleep(button_hold(self.rng))
+            time.sleep(button_hold(self.rng, self.mouse_habits))
             self.release()
         self.wait(0.08, 0.18)  # the hand does not leave in the same instant
 
@@ -451,7 +523,7 @@ class Hand:
         for name in keys:
             self._key(self.vk[name])
             self.wait(0.04, 0.1)
-        self.wait(pause_before_click(self.rng, self.speed["mouse"]))
+        self.wait(pause_before_click(self.rng, self.speed["mouse"], self.mouse_habits))
         self.press()
         self.wait(0.06, 0.12)
         self.move(x1, y1, size, slow=1.7, care=5)  # with the button down people steer: a wide curve would select other lines
@@ -499,8 +571,11 @@ class Hand:
         """Type text at the speed setting (wpm=... overrides it). fixes=(lo, hi) picks a plan whose number of corrections is in that range.
         The window must use the US layout (the recorder sets it)."""
         knobs = {"wpm": self.speed["wpm"], **knobs}
-        for _ in range(200):
-            events = plan_typing(text, self.rng.randrange(1 << 30), paste_code, **knobs)
+        for i in range(200):
+            own = self.typing_habits
+            if own and fixes and i > 20:  # the flow wants fewer slips than this user makes
+                own = {**own, **{k: own[k] * 0.9 ** (i - 20) for k in ("fixes", "redo")}}
+            events = plan_typing(text, self.rng.randrange(1 << 30), paste_code, habits=own, **knobs)
             n = sum(a["k"] != "back" and b["k"] == "back" for a, b in zip(events, events[1:]))
             if not fixes or fixes[0] <= n <= fixes[1]:
                 break

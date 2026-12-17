@@ -1,4 +1,4 @@
-"""The realrec command: realrec flow.py --out out, or realrec doctor|track|pair|measure.
+"""The realrec command: realrec flow.py --out out, or realrec doctor|learn|track|pair|measure.
 
 Needs no installation: python realrec.py flow.py --out out does the same.
 """
@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 VERSION = "0.1.0"
-COMMANDS = "doctor", "track", "pair", "measure"
+COMMANDS = "doctor", "learn", "track", "pair", "measure"
 
 
 def main(how="realrec"):
