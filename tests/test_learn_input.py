@@ -179,8 +179,8 @@ class RecorderTest(unittest.TestCase):
         li.private(self.home)
         (self.home / "inside").write_text("x")
         saved = Path(self.dir.name) / "acl.txt"
-        # Windows writes the built-in administrator, which CI runners use, as LA.
-        for path, rights in ((self.home, r"D:P\(A;OICI;FA;;;(S-1-|LA)"), (self.home / "inside", r"D:\(A;ID;FA;;;(S-1-|LA)")):
+        # Windows writes the built-in administrator, which CI runners use, as LA, and there does not mark a file's rule as inherited (ID).
+        for path, rights in ((self.home, r"D:P\(A;OICI;FA;;;(S-1-|LA)"), (self.home / "inside", r"D:\(A;(ID)?;FA;;;(S-1-|LA)")):
             subprocess.run(["icacls", str(path), "/save", str(saved)], capture_output=True, check=True)
             rule = saved.read_text(encoding="utf-16-le").splitlines()[1]
             self.assertRegex(rule, "^" + rights)
