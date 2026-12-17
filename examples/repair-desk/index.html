@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Repair desk</title>
+<style>
+  :root { --ink: #1d2a2a; --soft: #566664; --line: #cfd8d4; --ground: #eef2ef; --paper: #fff; --teal: #0f766e; --teal-deep: #0b5750; --amber: #fbbf24 }
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100vh; font: 17px/1.45 "Liberation Sans", Arial, sans-serif; color: var(--ink); background: var(--ground) }
+  main { display: grid; grid-template-columns: 400px 1fr; min-height: 100vh }
+  form { background: var(--teal-deep); color: #fff; padding: 24px 34px }
+  h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: -.01em }
+  form p { margin: 0 0 30px; color: #c9e4df }
+  label, legend { display: block; padding: 0; margin: 0 0 8px; font-weight: 700 }
+  input[type=text] { width: 100%; height: 50px; padding: 0 14px; font: inherit; color: var(--ink); background: #fff; border: 0; border-radius: 8px }
+  input[type=text]:focus { outline: 3px solid var(--amber) }
+  fieldset { border: 0; margin: 26px 0 30px; padding: 0 }
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
+  .slots label { margin: 0; cursor: pointer }
+  .slots input { position: absolute; opacity: 0 }
+  .slots span { display: block; padding: 11px 0; text-align: center; border-radius: 8px; background: #14706730; box-shadow: inset 0 0 0 1px #5fa39b }
+  .slots label:hover span { background: #147067 }
+  .slots input:checked + span { background: var(--amber); color: #2b2000; box-shadow: none }
+  .slots input:focus-visible + span { outline: 3px solid #fff }
+  button { width: 100%; height: 52px; font: inherit; font-weight: 700; cursor: pointer; color: #2b2000; background: var(--amber); border: 0; border-radius: 8px }
+  button:hover { background: #fcd05e }
+  section { padding: 24px 40px }
+  h2 { margin: 4px 0 14px; font-size: 22px }
+  ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line) }
+  .row { display: grid; grid-template-columns: 78px 1fr; align-items: center; min-height: 58px; border-bottom: 1px solid var(--line) }
+  time { font-weight: 700; font-variant-numeric: tabular-nums }
+  .free { color: var(--soft) }
+  .job { display: flex; justify-content: space-between; gap: 20px; padding: 9px 16px; background: var(--paper); border-radius: 8px }
+  .job small { color: var(--soft); font-size: 15px; white-space: nowrap }
+  .job.new { background: #fff3cd; animation: in .35s cubic-bezier(.2, .8, .2, 1) }
+  @keyframes in { from { opacity: 0; transform: translateY(-10px) } }
+  @media (prefers-reduced-motion: reduce) { .job.new { animation: none } }
+  #said { margin: 20px 0 0; min-height: 50px; color: #fff }
+</style>
+<main>
+  <form>
+    <h1>Repair desk</h1>
+    <p>Saturday, community hall</p>
+    <label for="item">What is broken?</label>
+    <input id="item" type="text" autocomplete="off" required>
+    <fieldset><legend>Arrive at</legend><div class="slots" id="slots"></div></fieldset>
+    <button>Book the bench</button>
+    <p id="said" role="status"></p>
+  </form>
+  <section>
+    <h2>Today's bench</h2>
+    <ol id="day"></ol>
+  </section>
+</main>
+<script>
+  const day = [["13:00", "Desk lamp, flickers", "Mirela"], ["13:30", "Wool coat, torn lining", "Tomas"], ["14:00"], ["14:30"], ["15:00", "Kitchen radio, no sound", "Mirela"], ["15:30"], ["16:00", "Bread knife, loose handle", "Tomas"]];
+  const el = (tag, text = "", cls = "") => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+  const $ = id => document.getElementById(id);
+  let fresh;
+  function draw() {
+    $("day").replaceChildren(...day.map(slot => {
+      const row = el("li", "", "row"), [at, what, who] = slot;
+      const job = el("div", "", "job" + (slot === fresh ? " new" : ""));
+      job.append(el("span", what), el("small", "with " + who));
+      row.append(el("time", at), what ? job : el("span", "Free", "free"));
+      return row;
+    }));
+    $("slots").replaceChildren(...day.filter(s => !s[1]).map(([at], i) => {
+      const label = el("label"), radio = Object.assign(el("input"), { type: "radio", name: "at", value: at, required: true });
+      label.append(radio, el("span", at));
+      return label;
+    }));
+  }
+  document.forms[0].onsubmit = e => {
+    e.preventDefault();
+    fresh = day.find(s => s[0] === new FormData(e.target).get("at"));
+    fresh.push($("item").value.trim(), "Ines");
+    $("said").textContent = `Booked for ${fresh[0]}. Ines will have the bench ready.`;
+    e.target.reset();
+    draw();
+  };
+  draw();
+</script>
+</html>

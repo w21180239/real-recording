@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>Stockroom</title>
+<style>
+ body{font:15px/1.5 "DejaVu Sans",sans-serif;margin:0;background:#f5f6f8;color:#1c2430}
+ header{background:#23395b;color:#fff;padding:14px 28px;font-size:19px}
+ main{display:flex;gap:36px;padding:24px 28px}
+ table{border-collapse:collapse;background:#fff;width:640px} th,td{padding:10px 14px;border-bottom:1px solid #dfe3ea;text-align:left}
+ td.q{cursor:pointer;width:110px} td.q input{width:70px;font:inherit}
+ aside{width:360px} textarea{width:100%;height:110px;font:inherit;box-sizing:border-box} button{font:inherit;padding:8px 22px;margin-top:12px}
+ #state{margin-top:16px;min-height:26px} canvas{width:160px;height:160px;border:1px solid #ccd}
+</style>
+<header>Stockroom</header>
+<main>
+ <table><thead><tr><th>Item</th><th>Shelf</th><th>Quantity</th></tr></thead><tbody id="rows"></tbody></table>
+ <aside><label for="note">Note</label><textarea id="note"></textarea><button id="save">Save</button>
+ <div id="state">No changes</div><p>Shelf tag</p><canvas id="tag" width="160" height="160"></canvas></aside>
+</main>
+<script>
+function tag(canvas, bits) {           // a 4x4 shelf tag, drawn crisp at any zoom
+  const g = canvas.getContext("2d"), s = canvas.width / 8;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, canvas.width, canvas.height); g.fillStyle = "#000";
+  [...bits].forEach((b, i) => { if (b === "0") g.fillRect((i % 6 + 1) * s, (Math.floor(i / 6) + 1) * s, s, s); });
+}
+const items = [["Glass jar, 1 l","A1",52],["Blue enamel mug","A2",14],["Bread board","A4",23],["Linen towel","B1",61],["Salt cellar","B3",9],["Copper pan","C2",17]];
+const rows = document.getElementById("rows"), state = document.getElementById("state"), note = document.getElementById("note");
+let keys = 0, moves = 0;
+addEventListener("keydown", e => { if (e.isTrusted) keys++; }, true);
+addEventListener("mousemove", e => { if (e.isTrusted) moves++; }, true);
+for (const item of items) {
+  const tr = rows.insertRow(); tr.insertCell().textContent = item[0]; tr.insertCell().textContent = item[1];
+  const q = tr.insertCell(); q.className = "q"; q.textContent = item[2]; q.title = "Double-click to edit";
+  q.ondblclick = () => {
+    if (q.firstElementChild) return;
+    const f = document.createElement("input"); f.value = item[2]; q.replaceChildren(f); f.focus(); f.select();
+    const done = () => { item[2] = Number(f.value); q.textContent = item[2]; state.textContent = "Unsaved changes"; };
+    f.onblur = done; f.onkeydown = e => { if (e.key === "Enter") f.blur(); };
+  };
+}
+const tagOf = document.getElementById("tag"); tag(tagOf, "000000010000001100010000010110000000");
+document.getElementById("save").onclick = () => {
+  state.textContent = "Saving...";
+  setTimeout(() => {
+    state.textContent = "Saved, " + items.reduce((a, i) => a + i[2], 0) + " pieces in stock";
+    const right = items[1][2] === 36 && note.value.trim() === "Recounted on the back shelf, two boxes were hidden" && keys >= 20 && moves >= 20;
+    tag(tagOf, right ? "000000010110000000000100010110000000" : "000000011000011000011010001010000000");
+  }, 700);
+};
+</script>
