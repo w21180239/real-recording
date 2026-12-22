@@ -206,6 +206,15 @@ class RecorderTest(unittest.TestCase):
         python, script, run = li.command()
         self.assertTrue(python.endswith("pythonw.exe") and Path(script).samefile(learn.__file__) and run == "run")
 
+    def test_autostart_in_an_account_without_the_run_key(self):
+        import winreg
+        key = rf"Software\RealRecordingTest-{os.getpid()}"
+        self.addCleanup(winreg.DeleteKey, winreg.HKEY_CURRENT_USER, key)
+        with mock.patch.object(li, "RUN_KEY", key):
+            self.assertIsNone(li.autostart())
+            self.assertIn("learn.py", li.autostart(True))
+            self.assertIsNone(li.autostart(False))
+
 
 if __name__ == "__main__":
     unittest.main()

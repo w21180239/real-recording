@@ -374,7 +374,7 @@ def halt():
 
 def autostart(on=None):
     """The command Windows runs at logon, or None. on=True sets it, on=False removes it."""
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_ALL_ACCESS) as key:
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_ALL_ACCESS) as key:  # a new account has no such key
         try:
             if on:
                 winreg.SetValueEx(key, NAME, 0, winreg.REG_SZ, subprocess.list2cmdline(command()))
