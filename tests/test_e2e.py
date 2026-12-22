@@ -10,7 +10,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 REALREC = ROOT / "plugins/real-recording/skills/real-recording/scripts/realrec.py"
@@ -105,11 +104,10 @@ class EndToEndTest(unittest.TestCase):
     def test_own_strokes(self):
         """A clip that plays recorded strokes, from an invented recording, and leaves none of them in the results."""
         import test_strokes
-        data = Path(self.tmp.name) / "data"
-        (data / "learn").mkdir(parents=True)
-        test_strokes.recording(data / "learn")
-        with mock.patch.dict(os.environ, REALREC_DATA=str(data)):
-            code, lines, verdict = self.clip(FLOWS / "stock.py", "--with", str(APPS / "stock"), "--url", str(APPS / "stock/index.html"))
+        data = Path(self.tmp.name) / "learn"
+        data.mkdir()
+        test_strokes.recording(data)
+        code, lines, verdict = self.clip(FLOWS / "stock.py", "--with", str(APPS / "stock"), "--url", str(APPS / "stock/index.html"))
         self.assertEqual((code, lines[-1][:4]), (0, "PASS"), lines)
         self.assertIn("still a scripted recording", lines[0])
         self.assertEqual((verdict["speed"], verdict["own_strokes"]), ("me", True))

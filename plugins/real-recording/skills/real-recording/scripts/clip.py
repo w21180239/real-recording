@@ -160,7 +160,7 @@ def main():
             fail(1, "record.py stopped, see above")
         print(f"RECORDED, NOT CHECKED {out / 'take.mp4'}: run {HOW} track on it and look at the frames")
         sys.exit(5)
-    files, own = {f"work/{flow.name}": flow}, False
+    files, ours = {f"work/{flow.name}": flow}, False
     files |= {f"rec/skill/scripts/{n}": HERE / n for n in PARTS}
     if own:
         files[STROKES] = own
@@ -174,15 +174,15 @@ def main():
     for i, (name, url) in enumerate(targets):
         if url:
             address, mine = served(url, flow, files)
-            targets[i], own = (name, address), own or mine
+            targets[i], ours = (name, address), ours or mine
     serve = args.serve or told.get("SERVE")
-    if own and serve:
+    if ours and serve:
         fail(2, "with SERVE give URL as http://localhost:PORT/...")
     network = args.network or told.get("NETWORK") or "bridge"
     for _, url in targets:
-        if url and "://" in url and not own and not serve and network == "bridge" and urlsplit(url).hostname in ("localhost", "127.0.0.1"):
+        if url and "://" in url and not ours and not serve and network == "bridge" and urlsplit(url).hostname in ("localhost", "127.0.0.1"):
             fail(2, f"nothing answers {url} inside the container: give the path of the HTML file as URL, or SERVE, or NETWORK = \"host\"")
-    job = {"flow": f"/work/{flow.name}", "targets": targets, "static": own, "serve": serve, "user": "viewer", "seed": args.seed, "again": None, "habits": profile, "strokes": f"/{STROKES}" if own else None,
+    job = {"flow": f"/work/{flow.name}", "targets": targets, "static": ours, "serve": serve, "user": "viewer", "seed": args.seed, "again": None, "habits": profile, "strokes": f"/{STROKES}" if own else None,
            **{k: getattr(args, k) for k in ("speed", "set", "size", "fps", "grab", "tries", "pace", "look", "dry", "keep_raw")}}
     files["rec/job.json"] = json.dumps(job).encode()
     out.mkdir(parents=True, exist_ok=True)
