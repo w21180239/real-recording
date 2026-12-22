@@ -1,0 +1,30 @@
+{
+  "name": "real-recording",
+  "version": "0.1.1",
+  "description": "Scripted screen recordings with a real cursor, in real apps: one command turns a short Python flow file into a checked 1080p60 clip.",
+  "type": "module",
+  "bin": {
+    "realrec": "npm/realrec.mjs"
+  },
+  "files": [
+    "npm/realrec.mjs",
+    "plugins/real-recording/skills/real-recording",
+    "!**/__pycache__",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["screen-recording", "demo-video", "screencast", "automation", "ai-agent", "agent-skill", "xvfb", "playwright"],
+  "license": "MIT OR Apache-2.0",
+  "author": "w21180239",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/w21180239/real-recording.git"
+  },
+  "homepage": "https://github.com/w21180239/real-recording#readme",
+  "bugs": {
+    "url": "https://github.com/w21180239/real-recording/issues"
+  }
+}

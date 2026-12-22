@@ -1,5 +1,9 @@
 # 更新日志
 
+## 0.1.1
+
+- 可以用 `npm install -g real-recording` 安装 `realrec` 命令，仍需要 Python 3.10 或更高版本。
+
 ## 0.1.0
 
 首个公开版本。

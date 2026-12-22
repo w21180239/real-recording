@@ -65,6 +65,8 @@ PASS in 43 s
 uv tool install git+https://github.com/w21180239/real-recording
 # or
 pipx install git+https://github.com/w21180239/real-recording
+# 或者用 Node.js 安装（仍需要 Python 3.10+）
+npm install -g real-recording
 ```
 
 装好后如果 shell 找不到 `realrec`，运行 `uv tool update-shell` 或 `pipx ensurepath`，再开一个新的 shell。从 clone 安装时，用它的路径代替地址：`uv tool install ./real-recording`。

@@ -1,7 +1,9 @@
 """One version everywhere, the pinned planner, the command line, and links in the documents."""
 import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import unittest
@@ -20,7 +22,8 @@ class PackageTest(unittest.TestCase):
     def test_versions_agree(self):
         version = realrec("--version").stdout.strip()
         plugin = json.loads((ROOT / "plugins/real-recording/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(plugin["version"], version)
+        npm = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+        self.assertEqual((plugin["version"], npm["version"]), (version, version))
         for lang in "en", "zh-cn":
             log = (ROOT / f"docs/{lang}/CHANGELOG.md").read_text(encoding="utf-8")
             self.assertIn(f"## {version}", log)
@@ -38,6 +41,16 @@ class PackageTest(unittest.TestCase):
             self.assertIn("no flow file", r.stdout)
         with self.subTest("a path in any language comes out as UTF-8"):
             self.assertIn("\u5f55\u5c4f \u00e9.py", realrec("\u5f55\u5c4f \u00e9.py", "--out", "out").stdout)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_npm_command(self):
+        def run(python):
+            return subprocess.run(["node", str(ROOT / "npm/realrec.mjs"), "nowhere.py", "--out", "out"], capture_output=True, text=True,
+                                  encoding="utf-8", env={**os.environ, "REALREC_PYTHON": python})
+        r = run(sys.executable)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn("no flow file", r.stdout)
+        self.assertEqual(run("no-such-python").returncode, 4)
 
     def test_nothing_recorded_is_in_the_repository(self):
         """What `learn` writes, wherever it lies, is ignored and not tracked."""

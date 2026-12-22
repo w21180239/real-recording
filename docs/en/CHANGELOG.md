@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- `npm install -g real-recording` installs the `realrec` command. It still needs Python 3.10 or later.
+
 ## 0.1.0
 
 First public release.

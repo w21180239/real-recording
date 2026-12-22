@@ -1,12 +1,11 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
 [project]
 name = "real-recording"
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 description = "Scripted screen recordings with a real cursor, in real apps: one command turns a short Python flow file into a checked 1080p60 clip."
-readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -39,3 +38,16 @@ bypass-selection = true
 
 [tool.hatch.build.targets.sdist]
 include = ["plugins", "README.md", "LICENSE-MIT", "LICENSE-APACHE"]
+
+# PyPI does not follow relative links.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = 'src="\./'
+replacement = 'src="https://raw.githubusercontent.com/w21180239/real-recording/main/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(\]\(|href=")\./'
+replacement = '\1https://github.com/w21180239/real-recording/blob/main/'

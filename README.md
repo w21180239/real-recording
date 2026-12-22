@@ -65,6 +65,8 @@ With [uv](https://docs.astral.sh/uv/) or [pipx](https://pipx.pypa.io/), so that 
 uv tool install git+https://github.com/w21180239/real-recording
 # or
 pipx install git+https://github.com/w21180239/real-recording
+# or, where Node.js is at hand (Python 3.10+ is still needed)
+npm install -g real-recording
 ```
 
 If the shell does not find `realrec` afterwards, run `uv tool update-shell` or `pipx ensurepath` and open a new one. From a clone, give its path instead of the address: `uv tool install ./real-recording`.
