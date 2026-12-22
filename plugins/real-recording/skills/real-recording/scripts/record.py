@@ -28,7 +28,6 @@ import time
 from pathlib import Path
 
 import human_input as hi
-import strokes
 from human_input import user32
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -411,7 +410,6 @@ def load_settings(args):
         old = json.loads(Path(args.again).read_text(encoding="utf-8"))
         args.seed, args.speed, args.habits, args.fps = old["seed"], old["speed"], old.get("habits"), old["fps"]
         values.update(old["values"])
-    args.speed = strokes.choose(args.speed)
     if args.speed not in (*hi.SPEEDS, hi.ME):
         sys.exit(f"there is no speed {args.speed!r} any more: use me or fast")
     for item in args.set:
