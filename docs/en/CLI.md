@@ -20,7 +20,7 @@ python plugins/real-recording/skills/real-recording/scripts/realrec.py flow.py -
 | `realrec blind` | How well a classifier tells each speed from the moves you recorded, see [MOTION.md](./MOTION.md) |
 | `realrec --version` | Version |
 
-`track`, `pair`, `measure` and `blind` need packages on your machine (numpy, OpenCV, scikit-learn): install `real-recording[tools]`, as in `uv tool install "real-recording[tools] @ git+https://github.com/w21180239/real-recording"`. `track` and `pair` also need ffmpeg, and `measure --texts` needs Node.js.
+`track`, `pair`, `measure` and `blind` need packages on your machine (numpy, OpenCV, scikit-learn): install `real-recording[tools]`, as in `uv tool install "real-recording[tools]"`. `track` and `pair` also need ffmpeg, and `measure --texts` needs Node.js.
 
 ## Options
 

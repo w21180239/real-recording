@@ -20,7 +20,7 @@ python plugins/real-recording/skills/real-recording/scripts/realrec.py flow.py -
 | `realrec blind` | 让分类器分辨各档速度和你记录的真实移动，见 [MOTION.md](./MOTION.md) |
 | `realrec --version` | 版本号 |
 
-`track`、`pair` 和 `measure` 需要本机有 numpy 和 OpenCV：安装 `real-recording[tools]`，例如 `uv tool install "real-recording[tools] @ git+https://github.com/w21180239/real-recording"`。`track` 和 `pair` 还需要 ffmpeg，`measure --texts` 需要 Node.js。
+`track`、`pair` 和 `measure` 需要本机有 numpy 和 OpenCV：安装 `real-recording[tools]`，例如 `uv tool install "real-recording[tools]"`。`track` 和 `pair` 还需要 ffmpeg，`measure --texts` 需要 Node.js。
 
 ## 选项
 

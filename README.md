@@ -62,9 +62,9 @@ PASS in 43 s
 With [uv](https://docs.astral.sh/uv/) or [pipx](https://pipx.pypa.io/), so that `realrec flow.py --out out` works everywhere:
 
 ```bash
-uv tool install git+https://github.com/w21180239/real-recording
+uv tool install real-recording
 # or
-pipx install git+https://github.com/w21180239/real-recording
+pipx install real-recording
 # or, where Node.js is at hand (Python 3.10+ is still needed)
 npm install -g real-recording
 ```

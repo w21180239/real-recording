@@ -62,9 +62,9 @@ PASS in 43 s
 用 [uv](https://docs.astral.sh/uv/) 或 [pipx](https://pipx.pypa.io/) 安装后，在任何目录都能运行 `realrec flow.py --out out`：
 
 ```bash
-uv tool install git+https://github.com/w21180239/real-recording
+uv tool install real-recording
 # or
-pipx install git+https://github.com/w21180239/real-recording
+pipx install real-recording
 # 或者用 Node.js 安装（仍需要 Python 3.10+）
 npm install -g real-recording
 ```
