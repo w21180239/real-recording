@@ -2,7 +2,9 @@
 
 `realrec learn` 记录你怎么用鼠标和键盘，从中算出一份个人 profile。之后在这台机器上录的片段，节奏就会更像你。它见得越多，profile 就越接近你。在你启动之前，它一直是关闭的。
 
-用你的 profile 录的片段仍然是脚本录制：节奏是以你为模型的，片段是脚本演出来的。
+记录到 200 次点击之后，片段会重放你自己的鼠标动作，不再靠计算（[原理](./MOTION.md#像你一样--speed-me)）。打字按 profile 来。
+
+这样的片段仍然是脚本录制，是脚本演出来的。**但画面里的光标轨迹是你真实的动作。** 公开片段就等于公开了这几笔动作，不含它们当时的位置和时间。`--speed fast` 不会露出任何一笔。
 
 ## 使用
 
@@ -14,7 +16,7 @@ realrec learn show       # how close the profile is to you, figure by figure
 
 | 命令 | 作用 |
 | --- | --- |
-| `start [--yes]` | 启动记录器并设为登录时自动启动。在终端里会先问你；不在终端里时需要 `--yes`，由有权决定的人给出 |
+| `start [--yes] [--mouse-only]` | 启动记录器并设为登录时自动启动。`--mouse-only` 不记键盘：Windows 根本不会把按键交给记录器。在终端里会先问你；不在终端里时需要 `--yes`，由有权决定的人给出 |
 | `stop` | 停止并取消自动启动。学到的内容保留 |
 | `pause`、`resume` | 暂停和继续。暂停在重新登录后仍然有效 |
 | `status` | 状态、数据量、最早日期、大小、文件夹 |
@@ -65,15 +67,18 @@ realrec learn show       # how close the profile is to you, figure by figure
 
 | 系统 | 文件夹 |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%\realrecording\learn` |
-| macOS | `~/Library/Application Support/realrecording/learn` |
-| Linux | `~/.local/share/realrecording/learn`，或 `XDG_DATA_HOME` 之下 |
+| 带有 `my-data` 文件夹的 clone | clone 里的 `my-data/learn` |
+| Windows | `%LOCALAPPDATA%\real-recording\learn` |
+| macOS | `~/Library/Application Support/real-recording/learn` |
+| Linux | `~/.local/share/real-recording/learn`，或 `XDG_DATA_HOME` 之下 |
 
 在 Windows 上，只有你的账户可以读这个文件夹。管理员总是可以取得这个权限，文件也没有加密。`REALREC_DATA` 可以指定别的位置。
 
+想把所有东西放在一个看得见的文件夹里，就在第一次 `learn start` 之前，在 clone 里建一个 `my-data`。git 会忽略它，记录器写的文件放在哪里都会被忽略；如果有人强行提交，会有测试报错。安装的命令或插件用系统的文件夹，因为更新会替换它们自己的文件夹。
+
 它保留最近 10 小时的鼠标移动或 100 MB，以及最近 100000 个键。旧的先删。
 
-学习部分的代码不能联网：它没有导入任何能建立连接的模块，有一个测试专门检查这一点。录制片段的容器只拿到 profile 的数值，拿不到日志。`verdict.json` 和 `take.json` 里有 profile 的名称（例如 `me-1a2b3c4d`）和它的 21 个数值。
+学习部分的代码不能联网：它没有导入任何能建立连接的模块，有一个测试专门检查这一点。录制片段的容器只拿到 profile 的数值和切好的动作，拿不到日志，用完就删除。`verdict.json` 和 `take.json` 里有 profile 的名称（例如 `me-1a2b3c4d`）和它的 21 个数值。
 
 ### 文件
 
@@ -82,8 +87,9 @@ realrec learn show       # how close the profile is to you, figure by figure
 | `seg-<start>-a<seconds>-c<clicks>.csv.gz` | 鼠标。第一行是 JSON 格式的设置。`@1 mouse` 给设备命名，`-` 表示这里有未计入的输入，`8,512,300,1` 是距上一行的毫秒数、x、y、设备；有按键或滚轮时再多两个数 |
 | `keys-<start>-n<keys>.json` | 一块计数。`"gaps": {"letter>letter": {"31": 57}}` 表示有 57 个这样的间隔落在第 31 格。每格宽 9%，从 10 ms 到 2 s |
 | `profile.json`、`profile-00000N.json` | 正在使用的 profile 和以前的几份 |
+| `strokes.json.gz` | 从鼠标日志切出的一笔笔动作：只有相对位置和时间，没有屏幕上的位置，也没有日期。日志变多时重新生成 |
 | `devices.json` | 加盐的哈希，让同一个设备每次得到同一个编号 |
-| `paused`、`pinned`、`error.txt` | 开关，以及记录器出错时的位置 |
+| `paused`、`pinned`、`mouse-only`、`error.txt` | 开关，以及记录器出错时的位置 |
 
 ### 全部删除
 
@@ -100,7 +106,7 @@ realrec learn show       # how close the profile is to you, figure by figure
 3. 保证看得清。每个数值都有上下限，例如打字保持在每分钟 45 到 130 词之间。如果你超出了限值，profile 就停在限值上，`show` 仍会列出你自己的值。动作很快的用户要多录几次：快速的一笔更容易丢帧，丢了就会重录。
 4. 求出规划器的参数。用试探的参数运行规划器，再用测量你的同一段代码测量它的动作，不断修正参数，直到两边的数值一致。
 
-不学习的内容：你怎么滚动、拖动和双击，思考时的长停顿，以及你常打错哪些词。这些都来自预设。
+不学习的内容：你怎么拖动，思考时的长停顿，以及你常打错哪些词。这些都来自预设。
 
 `purge` 之后，要等新数据达到原来的一半才会更新 profile。不然少量新数据会把它拉回预设。
 
@@ -124,4 +130,4 @@ realrec learn show       # how close the profile is to you, figure by figure
 
 ## 安全软件
 
-在后台监听键盘输入，也正是键盘记录木马的做法，所以杀毒软件可能会对记录器报警或拦截它。放行之前，请先读一读 [learn_input.py](../../plugins/realrecording/skills/realrecording/scripts/learn_input.py) 和 [learn_log.py](../../plugins/realrecording/skills/realrecording/scripts/learn_log.py)。如果是工作电脑，先征得同意。如果你发现有办法从存下的内容里得到某个键、按键顺序或文字，请[报告给我们](../../SECURITY.md)。
+在后台监听键盘输入，也正是键盘记录木马的做法，所以杀毒软件可能会对记录器报警或拦截它。放行之前，请先读一读 [learn_input.py](../../plugins/real-recording/skills/real-recording/scripts/learn_input.py) 和 [learn_log.py](../../plugins/real-recording/skills/real-recording/scripts/learn_log.py)。如果是工作电脑，先征得同意。如果你发现有办法从存下的内容里得到某个键、按键顺序或文字，请[报告给我们](../../SECURITY.md)。

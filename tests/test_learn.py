@@ -18,7 +18,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "plugins/realrecording/skills/realrecording/scripts"
+SCRIPTS = ROOT / "plugins/real-recording/skills/real-recording/scripts"
 sys.path[:0] = [str(SCRIPTS), str(ROOT / "tests")]
 import clip
 import habits
@@ -266,18 +266,26 @@ class ProfileTest(Folder):
         def ask(*args):
             return clip.speed_of(clip.options().parse_args(["flow.py", "--out", "o", *args]))
         with mock.patch.dict(os.environ, {"REALREC_DATA": str(self.home)}):
-            self.assertEqual(ask(), ("fast", None))
+            self.assertEqual(ask(), ("fast", None, None))
             with redirect_stdout(io.StringIO()) as out, self.assertRaises(SystemExit) as stop:
                 ask("--speed", "me")
             self.assertEqual(stop.exception.code, 2)
             self.assertIn("this machine has none", out.getvalue())
             (self.home / "learn").mkdir()
             habits.save(self.home / "learn", profile())
-            self.assertEqual(ask(), ("me", profile()))
-            self.assertEqual(ask("--speed", "fast"), ("fast", None))
+            self.assertEqual(ask(), ("me", profile(), None))
+            self.assertEqual(ask("--speed", "fast"), ("fast", None, None))
+            with mock.patch.object(clip.strokes, "find", lambda: "own"):  # recorded strokes, with a profile and without
+                self.assertEqual(ask(), ("me", profile(), "own"))
+                self.assertEqual(ask("--speed", "fast"), ("fast", None, None))
+                (self.home / "learn/profile.json").rename(self.home / "kept.json")
+                self.assertEqual(ask(), ("me", None, "own"))
+                (self.home / "kept.json").rename(self.home / "learn/profile.json")
             other = self.home / "other.json"
             other.write_text(json.dumps(profile(70)))
             self.assertEqual(ask("--profile", str(other))[1]["typing"]["wpm"], 70)
+            with mock.patch.object(clip.strokes, "find", lambda: "own"):
+                self.assertIsNone(ask("--profile", str(other))[2], "another profile must not play this user's strokes")
 
     def test_extreme_profiles_keep_the_motion_checks(self):
         """Every factor alone at each limit, and all that make moves alike or nervous together."""
@@ -375,7 +383,7 @@ class FitTest(Folder):
 
 # --- promises ---------------------------------------------------------------------------------------
 
-LEARNING = "learn.py", "learn_log.py", "learn_fit.py", "learn_input.py", "habits.py", "human_input.py"
+LEARNING = "learn.py", "strokes.py", "learn_log.py", "learn_fit.py", "learn_input.py", "habits.py", "human_input.py"
 # Nothing of these opens a connection by itself.
 ALLOWED = {"ast", "bisect", "ctypes", "datetime", "gzip", "hashlib", "json", "math", "os", "pathlib", "random", "re", "statistics", "struct", "subprocess",
            "sys", "tempfile", "threading", "time", "traceback", "winreg", "zlib"}

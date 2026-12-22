@@ -2,7 +2,7 @@
 
 The window goes to a virtual display (docs/en/WINDOWS-DESKTOP.md); the input is the system's own.
 
-  python record.py flow.py --out takes/1 --seed 7 [--speed fast|faster|me] [--rehearse] [--idle 300] [--max-wait 120]
+  python record.py flow.py --out takes/1 --seed 7 [--speed fast|me] [--rehearse] [--idle 300] [--max-wait 120]
   python record.py flow.py --out takes/2 --again takes/1/take.json --set NAME=value
 
 The flow is a Python file (see SKILL.md):
@@ -28,6 +28,7 @@ import time
 from pathlib import Path
 
 import human_input as hi
+import strokes
 from human_input import user32
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -192,8 +193,24 @@ class Ui:
         self.hand.scroll(notches)
 
     def read(self, lo=0.8, hi=1.2):
-        """Hold still so the viewer can read."""
-        self.hand.wait(lo, hi)
+        """Give the viewer time to read. The pointer rests, or with --speed me sometimes shifts a little."""
+        hand = self.hand
+        if not hand.strokes:
+            return hand.wait(lo, hi)
+        end = hand.now() + hand.rng.uniform(lo, hi)  # the hand's clock: a dry run gives it a faster one
+        hand.wait(0.3, 0.6)
+        if hand.rng.random() < 0.5 and hand.at and hand.bounds and (plan := hand.strokes.fidget(hand.rng, *hand.at, hand.bounds)):
+            if self.same_place(plan):
+                hand.follow(plan, real=True)
+        if (left := end - hand.now()) > 0:
+            hand.wait(left)
+
+    def same_place(self, plan):
+        """Whether the pointer stays over one element all the way, so that the shift triggers nothing."""
+        if not self.page:
+            return False
+        spots = [[(x - self.ox) / self.dpr, (y - self.oy) / self.dpr] for _, x, y in plan[::4] + plan[-1:]]
+        return self.page.evaluate("s => { const e = s.map(p => document.elementFromPoint(...p)); return !!e[0] && e.every(x => x === e[0]) }", spots)
 
 
 def load_flow(path):
@@ -254,7 +271,7 @@ def take(flow, args, out):
     name = None if web else Path(flow.LAUNCH[0]).name.lower()
     moved = False
     try:
-        with hi.Hand(args.seed, args.speed, args.habits) as hand:
+        with hi.Hand(args.seed, args.speed, args.habits, args.strokes) as hand:
             print(f"SEED {hand.seed}", flush=True)
             check = capture_script("find-vdd.ps1", "-Check")
             vdd = re.search(r"confirmed: adapter=(\d+) output_idx=(\d+)", check)
@@ -371,8 +388,9 @@ def common_arguments(doc):
     ap.add_argument("flow")
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, help="same seed, same planned motion and typing")
-    ap.add_argument("--speed", choices=[*hi.SPEEDS, hi.ME], default=hi.DEFAULT_SPEED, help="mouse and typing speed; me needs --profile")
+    ap.add_argument("--speed", choices=[*hi.SPEEDS, hi.ME], default=hi.DEFAULT_SPEED, help="mouse and typing speed; me needs --strokes or --profile")
     ap.add_argument("--profile", help="a profile made by realrec learn, for --speed me")
+    ap.add_argument("--strokes", help="recorded mouse strokes (strokes.py), for --speed me")
     ap.add_argument("--again", help="take.json of an earlier take: same seed, speed, fps, url and values")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE", help="change one of the flow's VALUES")
     ap.add_argument("--url", help="open this instead of the flow's URL")
@@ -393,13 +411,18 @@ def load_settings(args):
         old = json.loads(Path(args.again).read_text(encoding="utf-8"))
         args.seed, args.speed, args.habits, args.fps = old["seed"], old["speed"], old.get("habits"), old["fps"]
         values.update(old["values"])
+    args.speed = strokes.choose(args.speed)
+    if args.speed not in (*hi.SPEEDS, hi.ME):
+        sys.exit(f"there is no speed {args.speed!r} any more: use me or fast")
     for item in args.set:
         name, _, value = item.partition("=")
         if name not in values:
             sys.exit(f"the flow has no VALUES[{name!r}]")
         values[name] = value
-    if args.speed == hi.ME and not args.habits:
-        sys.exit("--speed me needs --profile FILE")
+    if args.speed not in (*hi.SPEEDS, hi.ME):
+        sys.exit(f"there is no speed {args.speed!r}: use {' or '.join((*hi.SPEEDS, hi.ME))}")
+    if args.speed == hi.ME and not (args.habits or args.strokes):
+        sys.exit("--speed me needs --strokes FILE or --profile FILE")
     if hasattr(flow, "URL"):
         flow.URL = args.url or old.get("url") or flow.URL
     return flow

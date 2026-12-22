@@ -244,8 +244,9 @@ def run(home):
     private(home)
     # A precision touchpad's pointer events carry no device, like injected ones; its own finger reports
     # (usage page 0x0D, usage 5) tell the two apart. Their content is not read.
-    want = (Device * 3)(*(Device(page, usage, 0x100, hwnd) for page, usage in ((1, 2), (1, 6), (0x0D, 5))))  # RIDEV_INPUTSINK
-    if not user32.RegisterRawInputDevices(want, 3, ctypes.sizeof(Device)):
+    kinds = [(1, 2), (0x0D, 5)] + [(1, 6)] * (not (home / "mouse-only").exists())  # without (1, 6) Windows sends no key at all
+    want = (Device * len(kinds))(*(Device(page, usage, 0x100, hwnd) for page, usage in kinds))  # RIDEV_INPUTSINK
+    if not user32.RegisterRawInputDevices(want, len(kinds), ctypes.sizeof(Device)):
         raise ctypes.WinError(ctypes.get_last_error())
     log, keys, devices, fitter = ll.Log(home, settings), ll.KeyStats(home), Devices(home), Fitter(home)
     fitter()

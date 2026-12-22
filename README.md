@@ -9,8 +9,8 @@
 [Quick start](#quick-start) · [How it works](#how-it-works) · [What is checked](#what-is-checked) · [Limits](#limits) · [Docs](./docs/README.md) · English | [简体中文](./README.zh-cn.md)
 
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=flat)](#license)
-[![CI](https://img.shields.io/github/actions/workflow/status/w21180239/realrecording/ci.yml?branch=main&style=flat&label=CI)](https://github.com/w21180239/realrecording/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/w21180239/realrecording.svg?style=flat)](https://github.com/w21180239/realrecording/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/w21180239/real-recording/ci.yml?branch=main&style=flat&label=CI)](https://github.com/w21180239/real-recording/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/w21180239/real-recording.svg?style=flat)](https://github.com/w21180239/real-recording/stargazers)
 
 </div>
 
@@ -41,10 +41,10 @@ You need [Docker](https://docs.docker.com/get-started/get-docker/) running, with
 On Windows, Docker Desktop and Docker inside WSL both work, and `realrec` finds either by itself. In PowerShell, macOS and Linux shells alike:
 
 ```bash
-git clone https://github.com/w21180239/realrecording.git
-cd realrecording
-python plugins/realrecording/skills/realrecording/scripts/realrec.py doctor
-python plugins/realrecording/skills/realrecording/scripts/realrec.py examples/repair-desk/flow.py --out out
+git clone https://github.com/w21180239/real-recording.git
+cd real-recording
+python plugins/real-recording/skills/real-recording/scripts/realrec.py doctor
+python plugins/real-recording/skills/real-recording/scripts/realrec.py examples/repair-desk/flow.py --out out
 ```
 
 If `python` is not found, use `python3`. `doctor` builds the recorder image the first time, which takes up to 10 minutes, and only checks after that. The second command then prints something like this and leaves the clip in `out/clip.mp4`:
@@ -62,28 +62,28 @@ PASS in 43 s
 With [uv](https://docs.astral.sh/uv/) or [pipx](https://pipx.pypa.io/), so that `realrec flow.py --out out` works everywhere:
 
 ```bash
-uv tool install git+https://github.com/w21180239/realrecording
+uv tool install git+https://github.com/w21180239/real-recording
 # or
-pipx install git+https://github.com/w21180239/realrecording
+pipx install git+https://github.com/w21180239/real-recording
 ```
 
-If the shell does not find `realrec` afterwards, run `uv tool update-shell` or `pipx ensurepath` and open a new one. From a clone, give its path instead of the address: `uv tool install ./realrecording`.
+If the shell does not find `realrec` afterwards, run `uv tool update-shell` or `pipx ensurepath` and open a new one. From a clone, give its path instead of the address: `uv tool install ./real-recording`.
 
 ### Install the skill
 
 ```text
 # Claude Code
-/plugin marketplace add w21180239/realrecording
-/plugin install realrecording@realrecording
+/plugin marketplace add w21180239/real-recording
+/plugin install real-recording@real-recording
 ```
 
 ```bash
-# the same from a shell; a local clone works too: marketplace add ./realrecording
-claude plugin marketplace add w21180239/realrecording
-claude plugin install realrecording@realrecording
+# the same from a shell; a local clone works too: marketplace add ./real-recording
+claude plugin marketplace add w21180239/real-recording
+claude plugin install real-recording@real-recording
 
 # Codex, Cursor, Gemini CLI, OpenCode and other agents that read skills
-npx skills add w21180239/realrecording
+npx skills add w21180239/real-recording
 ```
 
 Then ask for a clip: "Record a short demo of adding a customer in this app", or "Make a before/after video of this bug fix". The skill runs its own copy of the code, so it works without the command.
@@ -124,7 +124,7 @@ flowchart LR
     subgraph C[Container with its own virtual screen]
         D[Dry run<br/>about 12x speed, not recorded] --> T[Take<br/>system cursor and keys,<br/>grabbed at 120 fps]
         T --> Q[Cut to 60 fps<br/>and check every frame]
-        Q -- "bad luck: next seed, up to 5 takes" --> T
+        Q -- "bad luck: again, slower if the machine was busy" --> T
     end
     L --> D
     Q -- pass --> O[clip.mp4, sheet.png,<br/>verdict.json]
@@ -133,7 +133,7 @@ flowchart LR
     Q -- mistake in the flow --> X
 ```
 
-The dry run finds a wrong selector or a failed assertion in seconds, before anything is recorded. A take that fails by bad luck, such as a dropped frame, is played again with another seed. A mistake in the flow stops at once and names the line.
+The dry run finds a wrong selector or a failed assertion in seconds, before anything is recorded. A take that loses frames because the machine is busy is played again with slowed clocks, and the clip still has normal speed. A mistake in the flow stops at once and names the line.
 
 The same seed gives the same planned mouse path and the same typing. How the paths and rhythms are made: [motion model](./docs/en/MOTION.md).
 
@@ -147,7 +147,7 @@ realrec learn show       # how close it is to you by now
 realrec learn forget     # ends it and deletes everything
 ```
 
-While it runs, it records your mouse movements and counts how you press keys. From that it makes a profile and refits it as more data comes in. A little data changes little; with more, clips on this machine move and type more like you. `--speed fast` still gives the plain preset.
+While it runs, it records your mouse movements and counts how you press keys. From 200 clicks on, clips on this machine play your own recorded strokes instead of computed curves, and they type at your rhythm. In a blind test a classifier told the preset from a person's real moves nearly every time (0.998, where 0.5 is a coin toss); with that person's own strokes it fell to 0.61 to 0.67. `realrec blind` runs the test on you. `--speed fast` still gives the plain preset.
 
 | | |
 | --- | --- |
@@ -155,7 +155,7 @@ While it runs, it records your mouse movements and counts how you press keys. Fr
 | Never stored | Which key it was, any text, or the order of the keys. The learning code has no network access |
 | Left out | Games, shortcuts, and input that programs send |
 
-Antivirus software may warn about a program that listens to input. The mouse log could show what you clicked to somebody who knows what was on your screen. A clip timed like you is still a scripted recording. Details, file format and the way to delete it all: [learning](./docs/en/LEARNING.md).
+Antivirus software may warn about a program that listens to input. The mouse log could show what you clicked to somebody who knows what was on your screen. A clip that plays your strokes shows them to whoever sees it, and it is still a scripted recording. In a clone you can keep everything in a folder `my-data`, which git ignores. Details, file format and the way to delete it all: [learning](./docs/en/LEARNING.md).
 
 ## What is checked
 

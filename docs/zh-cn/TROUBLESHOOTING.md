@@ -62,4 +62,4 @@
 | `--speed me` 报 `this machine has none` | 同上；也可能记录时用的是 Microsoft Store 里的 Python，它有自己单独的一份文件夹。两边请用同一个 Python |
 | flow 没改，片段却变了 | profile 重新拟合过。`--speed fast` 使用预设，`--profile out/verdict.json` 使用以前某段片段的 profile，`realrec learn rollback` 回到上一份 |
 
-如果这里没有你看到的信息，请开一个 [issue](https://github.com/w21180239/realrecording/issues)，附上 flow 和打印出来的全部内容。
+如果这里没有你看到的信息，请开一个 [issue](https://github.com/w21180239/real-recording/issues)，附上 flow 和打印出来的全部内容。

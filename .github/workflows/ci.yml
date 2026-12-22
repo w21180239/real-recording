@@ -66,10 +66,10 @@ jobs:
           python-version: "3.13"
 
       - name: Build the recorder image
-        run: python plugins/realrecording/skills/realrecording/scripts/realrec.py doctor
+        run: python plugins/real-recording/skills/real-recording/scripts/realrec.py doctor
 
       - name: Record the README example
-        run: python plugins/realrecording/skills/realrecording/scripts/realrec.py examples/repair-desk/flow.py --out out
+        run: python plugins/real-recording/skills/real-recording/scripts/realrec.py examples/repair-desk/flow.py --out out
 
       - name: Keep the clip
         if: always()
@@ -101,4 +101,4 @@ jobs:
         run: claude plugin validate .
 
       - name: Validate the plugin
-        run: claude plugin validate plugins/realrecording
+        run: claude plugin validate plugins/real-recording

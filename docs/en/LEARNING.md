@@ -2,7 +2,9 @@
 
 `realrec learn` records how you use mouse and keyboard, works out a personal profile from it, and from then on clips made on this machine are timed more like you. The more it has seen, the closer the profile gets. It is off until you start it.
 
-A clip made with your profile is still a scripted recording. The timing was modelled on you; a script played the clip.
+From 200 recorded clicks on, clips play your own mouse strokes instead of computed ones ([how](./MOTION.md#like-you---speed-me)). Typing follows the profile.
+
+Such a clip is still a scripted recording: a script played it. **It also shows your real pointer strokes.** Publishing the clip publishes those few strokes, without the places and times they were made at. `--speed fast` shows none.
 
 ## Using it
 
@@ -14,7 +16,7 @@ realrec learn show       # how close the profile is to you, figure by figure
 
 | Command | Does |
 | --- | --- |
-| `start [--yes]` | Starts the recorder and the autostart. Asks in a terminal; elsewhere it needs `--yes` from somebody who may say so |
+| `start [--yes] [--mouse-only]` | Starts the recorder and the autostart. `--mouse-only` leaves the keyboard out: Windows then hands the recorder no keys at all. Asks in a terminal; elsewhere it needs `--yes` from somebody who may say so |
 | `stop` | Stops it and removes the autostart. What was learned stays |
 | `pause`, `resume` | Not for now. A pause holds across logons |
 | `status` | State, amount, age, size, folder |
@@ -65,15 +67,18 @@ Counts are written only when 500 keys have come together. A password of 8 to 30 
 
 | System | Folder |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%\realrecording\learn` |
-| macOS | `~/Library/Application Support/realrecording/learn` |
-| Linux | `~/.local/share/realrecording/learn`, or under `XDG_DATA_HOME` |
+| A clone with a folder `my-data` | `my-data/learn` in the clone |
+| Windows | `%LOCALAPPDATA%\real-recording\learn` |
+| macOS | `~/Library/Application Support/real-recording/learn` |
+| Linux | `~/.local/share/real-recording/learn`, or under `XDG_DATA_HOME` |
 
 On Windows only your account may read the folder. Administrators can always take that right, and the files are not encrypted. `REALREC_DATA` sets another place.
 
+To keep everything in one folder you can see, make `my-data` in your clone before the first `learn start`. Git ignores it, and ignores the recorder's files wherever they lie; a test fails if one is added by force. An installed command or plugin uses the folder of the system, because an update replaces its own.
+
 It keeps the newest 10 hours of movement or 100 MB, and the newest 100000 keys. Older data goes first.
 
-The learning code has no network access: it imports nothing that can open a connection, and a test checks that. The container that records a clip gets the profile's numbers, never the log. `verdict.json` and `take.json` hold the profile's name, such as `me-1a2b3c4d`, and its 21 numbers.
+The learning code has no network access: it imports nothing that can open a connection, and a test checks that. The container that records a clip gets the profile's numbers and the strokes, never the log, and is deleted afterwards. `verdict.json` and `take.json` hold the profile's name, such as `me-1a2b3c4d`, and its 21 numbers.
 
 ### Files
 
@@ -82,8 +87,9 @@ The learning code has no network access: it imports nothing that can open a conn
 | `seg-<start>-a<seconds>-c<clicks>.csv.gz` | Mouse. First line: settings as JSON. `@1 mouse` names a device, `-` marks left-out input, `8,512,300,1` is ms since the row before, x, y, device, and for buttons and wheel two more numbers |
 | `keys-<start>-n<keys>.json` | One block of counts. `"gaps": {"letter>letter": {"31": 57}}` says that 57 of those gaps fell into bin 31. Bins are 9% wide, from 10 ms to 2 s |
 | `profile.json`, `profile-00000N.json` | The profile in use and earlier ones |
+| `strokes.json.gz` | The mouse log cut into strokes: relative positions and times, no place on the screen, no date. Made again when the log grows |
 | `devices.json` | Salted hashes that give a device the same number every time |
-| `paused`, `pinned`, `error.txt` | Switches, and where the recorder failed if it did |
+| `paused`, `pinned`, `mouse-only`, `error.txt` | Switches, and where the recorder failed if it did |
 
 ### Deleting everything
 
@@ -100,7 +106,7 @@ A new fit starts by itself when a tenth more data has come in than the last one 
 3. It keeps the clip watchable. Every figure has a lowest and highest value. Typing stays between 45 and 130 words per minute, for example. If you are outside a limit, the profile stops at it and `show` still names your own value. Very quick users cost more takes: fast strokes lose a frame more often, and such a take is recorded again.
 4. It looks for the planner's numbers. The planner is run with trial numbers, its moves are measured by the code that measured yours, and the numbers are corrected until the figures agree.
 
-Not learned: how you scroll, drag and double-click, long pauses for thinking, and which words you get wrong. Those come from the preset.
+Not learned: how you drag, long pauses for thinking, and which words you get wrong. Those come from the preset.
 
 After `purge`, the profile waits until half as much data as before has come in. Until then little new data would pull it back to the preset.
 
@@ -124,4 +130,4 @@ How this was measured: [benchmarks](./BENCHMARKS.md). Real people vary more from
 
 ## Security software
 
-A program that listens to keyboard input in the background is what a keylogger does too, so antivirus software may warn about the recorder or block it. Read [learn_input.py](../../plugins/realrecording/skills/realrecording/scripts/learn_input.py) and [learn_log.py](../../plugins/realrecording/skills/realrecording/scripts/learn_log.py) before you allow it. On a work machine, ask first. If you find a way to get a key, an order or a text out of what is stored, [report it](../../SECURITY.md).
+A program that listens to keyboard input in the background is what a keylogger does too, so antivirus software may warn about the recorder or block it. Read [learn_input.py](../../plugins/real-recording/skills/real-recording/scripts/learn_input.py) and [learn_log.py](../../plugins/real-recording/skills/real-recording/scripts/learn_log.py) before you allow it. On a work machine, ask first. If you find a way to get a key, an order or a text out of what is stored, [report it](../../SECURITY.md).

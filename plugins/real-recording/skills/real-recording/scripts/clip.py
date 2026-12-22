@@ -28,9 +28,11 @@ import habits
 import human_input as hi
 import lint
 import record_container as rc
+import strokes
 
 HERE = Path(__file__).resolve().parent
 PARTS = *rc.PARTS, "studio.py", "qc.py", "pair.py"
+STROKES = "rec/strokes.json.gz"  # in the container, which is deleted with it
 HOW = "realrec"  # how this program was called, for the hints it prints
 CODES = {"flow": 1, "take": 3, "machine": 4}
 
@@ -43,7 +45,7 @@ def options():
     ap.add_argument("--dry", action="store_true", help="only lint and dry run")
     ap.add_argument("--seed", type=int, default=7, help="same seed, same planned motion and typing")
     ap.add_argument("--tries", type=int, default=5, help="takes at most, each with the next seed (default 5)")
-    ap.add_argument("--speed", choices=[*hi.SPEEDS, hi.ME], help="me: like this machine's user, from realrec learn; the default once there is a profile, otherwise fast")
+    ap.add_argument("--speed", choices=[*hi.SPEEDS, hi.ME], help="me: like this machine's user, from realrec learn; the default once it has learned enough. fast: a planned hand")
     ap.add_argument("--profile", metavar="FILE", help="a profile from another machine, or the verdict.json of an earlier clip: plan with that one")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE", help="change one of the flow's VALUES")
     ap.add_argument("--url", help="instead of the flow's URL")
@@ -56,6 +58,8 @@ def options():
     ap.add_argument("--size", default="1920x1080")
     ap.add_argument("--fps", type=int, default=60)
     ap.add_argument("--grab", type=int, help="screen grabs per second, default twice --fps")
+    ap.add_argument("--pace", type=int, default=1, choices=(1, 2, 4, 8),
+                    help="play and capture this many times slower, for heavy pages (WebGL) or a weak PC; the clip has normal speed. Raised by itself when frames get lost")
     ap.add_argument("--memory", default="2500m", help="limit for the container")
     ap.add_argument("--keep-raw", action="store_true", help="also keep every take and its raw capture, in takes/")
     ap.add_argument("--real-desktop", action="store_true",
@@ -77,23 +81,24 @@ def find(path, flow):
 
 
 def speed_of(args):
-    """(speed, profile). A machine with a profile uses it unless told otherwise."""
+    """(speed, profile, strokes). A machine that learned something uses it unless told otherwise."""
     if args.profile:
         if args.speed in hi.SPEEDS:
             fail(2, f"--profile is for --speed me, not {args.speed}")
         try:
-            return hi.ME, habits.load(args.profile)
+            return hi.ME, habits.load(args.profile), None
         except (OSError, ValueError) as e:
             fail(2, f"no profile in {args.profile}: {e}")
     if args.speed in hi.SPEEDS:
-        return args.speed, None
+        return args.speed, None, None
     try:
         mine = habits.current()
     except (OSError, ValueError) as e:
         fail(2, f"the profile of this machine cannot be read ({e})\n     -> {HOW} learn fit, or --speed fast")
-    if not mine and args.speed:
-        fail(2, f"--speed me needs a profile, and this machine has none\n     -> {HOW} learn --help, or --speed fast")
-    return (hi.ME, mine) if mine else (hi.DEFAULT_SPEED, None)
+    own = strokes.find()
+    if not mine and not own and args.speed:
+        fail(2, f"--speed me needs something learned, and this machine has none\n     -> {HOW} learn --help, or --speed fast")
+    return (hi.ME, mine, own) if mine or own else (hi.DEFAULT_SPEED, None, None)
 
 
 def served(url, flow, files):
@@ -112,7 +117,7 @@ def play(docker, tag, args, network, files, log):
     name = f"realrec-{uuid.uuid4().hex[:8]}"
     cmd = [*docker, "run", "-i", "--rm", "--name", name, "--init", "--memory", args.memory, "--shm-size", "512m", "--cap-add", "SYS_NICE",
            "--network", network, tag, "sh", "-c",
-           "tar xf - -C / && exec /opt/realrecording/bin/python /rec/skill/scripts/studio.py"]
+           "tar xf - -C / && exec /opt/real-recording/bin/python /rec/skill/scripts/studio.py"]
     import threading
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     got = []
@@ -143,18 +148,22 @@ def main():
         fail(2, f"{flow.name}: " + "\n     ".join(problems))
     if not hasattr(tarfile, "data_filter"):
         fail(4, f"Python {sys.version.split()[0]} is too old: 3.10.12, 3.11.4, or 3.12 and later")
-    args.speed, profile = speed_of(args)
-    if profile:
-        print(f"SPEED me: timing modelled on the profile {profile['name']}, still a scripted recording (--speed fast for the preset)", flush=True)
+    args.speed, profile, own = speed_of(args)
+    if args.speed == hi.ME:
+        what = " and ".join([*(["with this user's recorded mouse strokes"] if own else []), *([f"modelled on the profile {profile['name']}"] if profile else [])])
+        print(f"SPEED me: {what}, still a scripted recording (--speed fast for the preset)", flush=True)
     if args.real_desktop:
         cmd = [sys.executable, str(HERE / "record.py"), str(flow), "--out", str(out), "--seed", str(args.seed), "--speed", args.speed]
         cmd += ["--profile", str(args.profile or habits.folder() / "profile.json")] if profile else []
+        cmd += ["--strokes", str(own)] if own else []
         if subprocess.run(cmd + (["--url", args.url] if args.url else [])).returncode:
             fail(1, "record.py stopped, see above")
         print(f"RECORDED, NOT CHECKED {out / 'take.mp4'}: run {HOW} track on it and look at the frames")
         sys.exit(5)
     files, own = {f"work/{flow.name}": flow}, False
     files |= {f"rec/skill/scripts/{n}": HERE / n for n in PARTS}
+    if own:
+        files[STROKES] = own
     for p in [*told.get("FILES", []), *args.files]:
         found = find(p, flow)
         files[f"work/{found.name}"] = found
@@ -173,8 +182,8 @@ def main():
     for _, url in targets:
         if url and "://" in url and not own and not serve and network == "bridge" and urlsplit(url).hostname in ("localhost", "127.0.0.1"):
             fail(2, f"nothing answers {url} inside the container: give the path of the HTML file as URL, or SERVE, or NETWORK = \"host\"")
-    job = {"flow": f"/work/{flow.name}", "targets": targets, "static": own, "serve": serve, "user": "viewer", "seed": args.seed, "again": None, "habits": profile,
-           **{k: getattr(args, k) for k in ("speed", "set", "size", "fps", "grab", "tries", "look", "dry", "keep_raw")}}
+    job = {"flow": f"/work/{flow.name}", "targets": targets, "static": own, "serve": serve, "user": "viewer", "seed": args.seed, "again": None, "habits": profile, "strokes": f"/{STROKES}" if own else None,
+           **{k: getattr(args, k) for k in ("speed", "set", "size", "fps", "grab", "tries", "pace", "look", "dry", "keep_raw")}}
     files["rec/job.json"] = json.dumps(job).encode()
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "clip.log", "wb") as log:

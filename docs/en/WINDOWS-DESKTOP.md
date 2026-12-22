@@ -18,7 +18,7 @@ There is no dry run, no check and no retry in this mode. Record three or more se
 - The [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), installed and part of the desktop (Display settings: extend). This prints it, or says what to fix. Run it in a clone of this repository:
 
   ```powershell
-  pwsh -NoProfile -File plugins/realrecording/skills/realrecording/scripts/windows/find-vdd.ps1
+  pwsh -NoProfile -File plugins/real-recording/skills/real-recording/scripts/windows/find-vdd.ps1
   ```
 
 - [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) and Node.js.

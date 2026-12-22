@@ -7,7 +7,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/realrecording/skills/realrecording/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/real-recording/skills/real-recording/scripts"))
 import human_input as hi
 
 
@@ -31,7 +31,7 @@ class PlanTest(unittest.TestCase):
         self.assertNotEqual(digest(motion(7)), digest(motion(8)))
 
     def test_presets_are_the_accepted_ones(self):
-        self.assertEqual(hi.SPEEDS, {"fast": {"wpm": 95, "mouse": 1.0}, "faster": {"wpm": 120, "mouse": 0.8}})
+        self.assertEqual(hi.SPEEDS, {"fast": {"wpm": 95, "mouse": 1.0}})
         self.assertEqual(hi.DEFAULT_SPEED, "fast")
 
     @unittest.skipUnless(shutil.which("node"), "needs node")

@@ -9,8 +9,8 @@
 [快速开始](#快速开始) · [工作原理](#工作原理) · [检查什么](#检查什么) · [限制](#限制) · [文档](./docs/zh-cn/README.md) · [English](./README.md) | 简体中文
 
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=flat)](#许可证)
-[![CI](https://img.shields.io/github/actions/workflow/status/w21180239/realrecording/ci.yml?branch=main&style=flat&label=CI)](https://github.com/w21180239/realrecording/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/w21180239/realrecording.svg?style=flat)](https://github.com/w21180239/realrecording/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/w21180239/real-recording/ci.yml?branch=main&style=flat&label=CI)](https://github.com/w21180239/real-recording/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/w21180239/real-recording.svg?style=flat)](https://github.com/w21180239/real-recording/stargazers)
 
 </div>
 
@@ -41,10 +41,10 @@ RealRecording 移动的是真实的系统光标，所以悬停效果、文本光
 在 Windows 上，Docker Desktop 和 WSL 里的 Docker 都可以，`realrec` 会自己找到。PowerShell、macOS 和 Linux 的 shell 用同样的命令：
 
 ```bash
-git clone https://github.com/w21180239/realrecording.git
-cd realrecording
-python plugins/realrecording/skills/realrecording/scripts/realrec.py doctor
-python plugins/realrecording/skills/realrecording/scripts/realrec.py examples/repair-desk/flow.py --out out
+git clone https://github.com/w21180239/real-recording.git
+cd real-recording
+python plugins/real-recording/skills/real-recording/scripts/realrec.py doctor
+python plugins/real-recording/skills/real-recording/scripts/realrec.py examples/repair-desk/flow.py --out out
 ```
 
 如果找不到 `python`，就用 `python3`。`doctor` 第一次会构建录制镜像，最多需要 10 分钟，之后只做检查。第二条命令会打印类似下面的内容，片段在 `out/clip.mp4`：
@@ -62,28 +62,28 @@ PASS in 43 s
 用 [uv](https://docs.astral.sh/uv/) 或 [pipx](https://pipx.pypa.io/) 安装后，在任何目录都能运行 `realrec flow.py --out out`：
 
 ```bash
-uv tool install git+https://github.com/w21180239/realrecording
+uv tool install git+https://github.com/w21180239/real-recording
 # or
-pipx install git+https://github.com/w21180239/realrecording
+pipx install git+https://github.com/w21180239/real-recording
 ```
 
-装好后如果 shell 找不到 `realrec`，运行 `uv tool update-shell` 或 `pipx ensurepath`，再开一个新的 shell。从 clone 安装时，用它的路径代替地址：`uv tool install ./realrecording`。
+装好后如果 shell 找不到 `realrec`，运行 `uv tool update-shell` 或 `pipx ensurepath`，再开一个新的 shell。从 clone 安装时，用它的路径代替地址：`uv tool install ./real-recording`。
 
 ### 安装 skill
 
 ```text
 # Claude Code
-/plugin marketplace add w21180239/realrecording
-/plugin install realrecording@realrecording
+/plugin marketplace add w21180239/real-recording
+/plugin install real-recording@real-recording
 ```
 
 ```bash
-# the same from a shell; a local clone works too: marketplace add ./realrecording
-claude plugin marketplace add w21180239/realrecording
-claude plugin install realrecording@realrecording
+# the same from a shell; a local clone works too: marketplace add ./real-recording
+claude plugin marketplace add w21180239/real-recording
+claude plugin install real-recording@real-recording
 
 # Codex, Cursor, Gemini CLI, OpenCode and other agents that read skills
-npx skills add w21180239/realrecording
+npx skills add w21180239/real-recording
 ```
 
 然后直接提需求："录一段在这个应用里新增客户的短演示"，或者"给这个 bug 修复做一段前后对比视频"。skill 用的是它自带的代码，不装命令也能用。
@@ -124,7 +124,7 @@ flowchart LR
     subgraph C[容器，自带虚拟屏幕]
         D[试演<br/>约 12 倍速，不录制] --> T[正式录制<br/>系统光标和按键，<br/>每秒抓 120 帧]
         T --> Q[裁成 60 fps<br/>并逐帧检查]
-        Q -- "运气不好：换下一个 seed，最多录 5 次" --> T
+        Q -- "运气不好：重录，机器忙就放慢" --> T
     end
     L --> D
     Q -- 通过 --> O[clip.mp4、sheet.png、<br/>verdict.json]
@@ -133,7 +133,7 @@ flowchart LR
     Q -- flow 有错 --> X
 ```
 
-试演能在几秒内发现写错的选择器或不成立的断言，这时还什么都没录。如果只是运气不好，比如掉了一帧，就换一个 seed 重录。如果是 flow 写错了，会立刻停下并指出是哪一行。
+试演能在几秒内发现写错的选择器或不成立的断言，这时还什么都没录。如果因为机器忙而掉了帧，就放慢时钟重录，成片仍是正常速度。如果是 flow 写错了，会立刻停下并指出是哪一行。
 
 同一个 seed 得到同样的鼠标路径规划和打字规划。路径和节奏是怎么来的，见[动作模型](./docs/zh-cn/MOTION.md)。
 
@@ -147,7 +147,7 @@ realrec learn show       # how close it is to you by now
 realrec learn forget     # ends it and deletes everything
 ```
 
-运行期间，它记录你的鼠标移动，并统计你按键的方式，从中算出一份 profile，数据增多时再重新拟合。数据少，变化就小；数据多了，这台机器上录的片段，动作和打字就更像你。`--speed fast` 仍然使用原来的预设。
+运行期间，它记录你的鼠标移动，并统计你按键的方式，记录到 200 次点击之后，这台机器上录的片段会重放你自己的真实动作，不再用计算出来的曲线，打字也按你的节奏来。盲测里，分类器几乎每次都能把预设和真人的移动分开（0.998，瞎猜是 0.5）；换成这个人自己的动作后降到 0.61 到 0.67。用 `realrec blind` 可以拿你自己的数据测。`--speed fast` 仍然使用原来的预设。
 
 | | |
 | --- | --- |
@@ -155,7 +155,7 @@ realrec learn forget     # ends it and deletes everything
 | 绝不保存 | 按了哪个键、任何文字、按键顺序。学习部分的代码不能联网 |
 | 不计入 | 游戏、快捷键，以及程序发出的输入 |
 
-杀毒软件可能会对监听输入的程序报警。如果有人知道你屏幕上当时是什么，鼠标日志可能让对方看出你点了什么。节奏像你的片段，仍然是脚本录制。细节、文件格式和全部删除的方法见[学习](./docs/zh-cn/LEARNING.md)。
+杀毒软件可能会对监听输入的程序报警。如果有人知道你屏幕上当时是什么，鼠标日志可能让对方看出你点了什么。重放你动作的片段，会让看到它的人看到这几笔动作；它也仍然是脚本录制。在 clone 里，你可以把全部数据放进 `my-data` 文件夹，git 会忽略它。细节、文件格式和全部删除的方法见[学习](./docs/zh-cn/LEARNING.md)。
 
 ## 检查什么
 

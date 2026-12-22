@@ -18,7 +18,7 @@ realrec flow.py --out takes/1 --real-desktop
 - [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver)，已安装并加入桌面（显示设置：扩展）。下面的命令会打印它的信息，或告诉你要修什么。请在本仓库的 clone 里运行：
 
   ```powershell
-  pwsh -NoProfile -File plugins/realrecording/skills/realrecording/scripts/windows/find-vdd.ps1
+  pwsh -NoProfile -File plugins/real-recording/skills/real-recording/scripts/windows/find-vdd.ps1
   ```
 
 - [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) 和 Node.js。

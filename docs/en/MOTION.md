@@ -1,6 +1,6 @@
 # Mouse and typing model
 
-Every move and every key is planned before it is played. The plan depends only on the flow, the seed and the speed setting or profile, so the same seed repeats it.
+Every move and every key is planned before it is played. The plan depends only on the flow, the seed, the speed setting and what was learned, so the same seed repeats it.
 
 ## The pointer
 
@@ -11,28 +11,40 @@ A longer move has two parts, like a person's:
 
 Moves under 120 px are one stroke. A click comes after a short pause, on a point near the middle of the target and rarely on its exact centre. While dragging, the pointer moves slower and straighter, because a wide curve would select other text.
 
-There is no added tremor. At 60 fps it only shows as jitter.
+There is no added tremor. At 60 fps it only shows as jitter. This is the preset, `fast`; with your own recordings see [below](#like-you---speed-me).
 
 ## The speeds
 
 `--speed` sets the mouse and the typing together.
 
-| | `fast` (default) | `faster` |
-| --- | --- | --- |
-| Move of 150-350 px | 504 ms (336-680) | 408 ms (280-544) |
-| Move of 350-700 px | 560 ms (408-728) | 456 ms (328-585) |
-| Move of 700-1200 px | 592 ms (440-760) | 480 ms (360-616) |
-| Moves of 350-700 px with 0 / 1 / 2 or more corrections | 25 / 60 / 16 % | 25 / 59 / 16 % |
-| Pause before a click | 109 ms (67-183) | 87 ms (53-147) |
-| Typing, first to last key | 95 wpm | 120 wpm |
+| | `fast` (default) |
+| --- | --- |
+| Move of 150-350 px | 504 ms (336-680) |
+| Move of 350-700 px | 560 ms (408-728) |
+| Move of 700-1200 px | 592 ms (440-760) |
+| Moves of 350-700 px with 0 / 1 / 2 or more corrections | 25 / 60 / 16 % |
+| Pause before a click | 109 ms (67-183) |
+| Typing, first to last key | 95 wpm |
 
 Median and, in brackets, the 10th to 90th percentile of 4000 planned moves per row. `realrec measure` prints the whole table.
 
 The speeds were set by eye and from a small log of real desktop mouse use. They are quicker than most published averages. The typing is too: a study of 136 million keystrokes found a mean of 52 wpm ([Dhakal et al., CHI 2018](https://doi.org/10.1145/3173574.3174220)). A slower clip reads as hesitant on video, so the default is a practised user.
 
-### Your own speed
+### Like you: `--speed me`
 
-With a profile from `realrec learn`, `--speed me` takes the place of a preset. The model stays the same and 21 of its numbers change: 13 factors for the mouse, such as the duration of near and far moves, the size of the miss, the chance of corrections, the curve and the pause before a click, and 8 for typing. Each has limits, so that the clip stays easy to follow. A part without enough data is planned as in `fast`. See [LEARNING.md](./LEARNING.md).
+With recordings from `realrec learn`, no move is computed any more. Each one plays a stroke you once made, of about the same length and direction. It is mirrored where that is closer, and the few pixels missing at its end are spread along the way. Its timing, corrections, pause before the click and button time stay as they were. A stroke comes once per take, scrolling and double clicks use your gaps, and while the viewer reads, the pointer sometimes shifts a little inside the element it is on. Drags are planned. This needs 200 recorded clicks.
+
+Why not just fit the model to you? `realrec blind` asks a classifier to tell moves from your real ones, both as a 60 fps video shows them. 0.5 means it cannot, 1.0 that it always can. One person's recordings on two PCs:
+
+| Moves | 410 recorded clicks | 1713 recorded clicks |
+| --- | --- | --- |
+| Real ones, from the other half of the recordings | 0.53 | 0.55 |
+| `me` | 0.67 | 0.61 |
+| `fast` | 0.998 | 0.999 |
+
+The model matched that person's durations and corrections well, and its curves still gave it away. More recordings bring `me` closer.
+
+Until there are 200 clicks, and with `--profile`, the profile changes 21 numbers of the model instead: 13 factors for the mouse and 8 for typing. The typing always comes from the profile. Each number has limits, so that the clip stays easy to follow, and a part without enough data is planned as in `fast`. See [LEARNING.md](./LEARNING.md).
 
 ## Typing
 

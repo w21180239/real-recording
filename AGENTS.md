@@ -1,13 +1,13 @@
 # Notes for coding agents
 
-To record a clip for a user, follow [SKILL.md](./plugins/realrecording/skills/realrecording/SKILL.md). This page is for working on the repository.
+To record a clip for a user, follow [SKILL.md](./plugins/real-recording/skills/real-recording/SKILL.md). This page is for working on the repository.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `plugins/realrecording/skills/realrecording/scripts/` | All the code. The Python package `realrecording` is the same folder under another name (`pyproject.toml`) |
-| `.../scripts/realrec.py` | The command; hands over to `clip`, `doctor`, `learn`, `track`, `pair` or `measure` |
+| `plugins/real-recording/skills/real-recording/scripts/` | All the code. The Python package `realrecording` is the same folder under another name (`pyproject.toml`) |
+| `.../scripts/realrec.py` | The command; hands over to `clip`, `doctor`, `learn`, `track`, `pair`, `measure` or `blind` |
 | `.../scripts/clip.py` | Runs on the host: lint, image, container, results. Standard library only |
 | `.../scripts/studio.py` | Runs in the container: dry run, takes, checks, choice, contact sheet |
 | `.../scripts/record_x11.py`, `human_input.py` | Playing a flow on a virtual X display; the planners for mouse and typing |
@@ -15,7 +15,8 @@ To record a clip for a user, follow [SKILL.md](./plugins/realrecording/skills/re
 | `.../scripts/humantype.mjs` | human-typing 0.2.0, unchanged, pinned by hash in `tests/test_package.py` |
 | `.../scripts/learn.py`, `learn_input.py`, `learn_log.py`, `learn_fit.py`, `habits.py` | `realrec learn`: commands, the Windows recorder, what is written, the fit, the profile and its limits |
 | `.../scripts/record.py`, `.../scripts/windows/` | The real Windows desktop mode |
-| `.../container/Dockerfile` | The recorder image. Its name is a hash of this file |
+| `.../scripts/strokes.py`, `blind.py` | Playing recorded strokes; the blind test |
+| `.../container/Dockerfile`, `pace.c` | The recorder image, named by a hash of both; the slowed clocks |
 | `.../SKILL.md`, `.../references/` | What the agent reads at run time |
 | `docs/en/`, `docs/zh-cn/` | The documentation for people; both languages say the same |
 | `examples/repair-desk/` | The sample page and flow behind `repo-assets/demo.webp` |
@@ -25,7 +26,7 @@ To record a clip for a user, follow [SKILL.md](./plugins/realrecording/skills/re
 ## Checks
 
 ```sh
-python -m unittest discover -s tests                                   # about 3 minutes; frame tests need realrecording[tools]
+python -m unittest discover -s tests                                   # about 3 minutes; frame tests need real-recording[tools]
 REALREC_E2E=1 python -m unittest discover -s tests -p "test_e2e.py"    # about 10 minutes, needs Docker
 ```
 

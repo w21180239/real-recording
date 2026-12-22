@@ -7,3 +7,12 @@ node_modules/
 .DS_Store
 /out*/
 *.local.md
+
+# What `realrec learn` records and works out: yours, never in the repository
+/my-data/
+seg-*.csv.gz
+seg-*.part
+keys-*-n*.json
+strokes.json.gz
+profile*.json
+devices.json

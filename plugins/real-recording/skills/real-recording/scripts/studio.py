@@ -27,6 +27,7 @@ import track
 
 WORK, CLEAN, OUT = Path("/work"), Path("/work.clean"), Path("/out")
 TILE = 640, 360
+SLOWEST = 8
 T0 = time.time()
 
 
@@ -108,15 +109,22 @@ def on_screen(ui):
 
 class Studio:
     def __init__(self, job):
-        self.job, self.logs = job, open(OUT / "apps.log", "wb")
-        self.screen = rx.Screen(job.size, self.logs)
-        self.server = self.screen.run(*rx.App.BEHIND, "python3", "-m", "http.server", "8000", "-d", str(WORK)) if job.static else None
+        self.job, self.logs, self.screen = job, open(OUT / "apps.log", "wb"), None
+        self.set_pace(1)
         stage("screen up")
         self.pw = None
         if any(url for _, url in job.targets):
             from playwright.sync_api import sync_playwright
             self.pw = sync_playwright().start()  # once: starting it takes longer than starting the browser
         stage("playwright up")
+
+    def set_pace(self, pace):
+        """A new screen whose programs live `pace` times slower."""
+        if self.screen:
+            self.screen.stop()
+        self.screen = rx.Screen(self.job.size, self.logs, pace)
+        if self.job.static:
+            self.screen.run(*rx.App.BEHIND, "python3", "-m", "http.server", "8000", "-d", str(WORK))
 
     def flow(self, url, seed):
         args = SimpleNamespace(**{**vars(self.job), "seed": seed, "url": url})
@@ -142,7 +150,7 @@ class Studio:
         stage("dry: app started")
         hi.time, ui = FastClock(times), None
         try:
-            with rx.X11Hand(seed, args.speed, args.habits) as hand:
+            with rx.X11Hand(seed, args.speed, args.habits, args.strokes) as hand:
                 watch = WindowWatch(getattr(flow, "WINDOWS", []))
                 try:
                     ui = app.open(hand, OUT, patience)
@@ -175,14 +183,17 @@ class Studio:
             got = self.dry(url, seed, 3, 10)
         return got
 
-    def take(self, name, url, seed, expected):
+    def take(self, name, url, seed, expected, last=True):
         out = OUT / "takes" / f"{name}-{seed}"
         shutil.rmtree(out, ignore_errors=True)
         out.mkdir(parents=True)
+        pace = self.screen.pace
         flow, args, app = self.begin(url, seed, True)
-        stage("take: app started")
+        stage(f"take: app started, pace {pace}")
+        if pace != 1:
+            hi.time = record.time = FastClock(1 / pace)
         try:
-            with rx.X11Hand(seed, args.speed, args.habits) as hand:
+            with rx.X11Hand(seed, args.speed, args.habits, args.strokes) as hand:
                 ui = app.open(hand, out, 10)
                 stage("take: page ready")
                 watch = WindowWatch(getattr(flow, "WINDOWS", []))
@@ -196,11 +207,15 @@ class Studio:
                 stage("take: played")
                 log, trail, shapes = hand.log, hand.trail, track.shapes_of(hand.cursors)
         finally:
+            hi.time = record.time = time
             app.close()
         stage("take: closed")
+        if not last and (at := finish.doomed(got.raw, got.start, got.length, args.fps, trail, pace)):
+            return {"name": name, "seed": seed, "pace": pace, "out": out, "repeats": 999,
+                    "checks": [("no repeated frames", False, "take", f"the capture stalled in a stroke at {', '.join(map(str, at[:4]))} s: the machine was busy")]}
         clicks = [a["t"] + rx.LEAD + 0.45 for a in log if a["k"] == "click"]
         stills = [0.3, *(t for _, t in got.marks[:-1]), *(t for t in clicks if t < got.length), got.length - 0.05]
-        facts = finish.finish(got.raw, out / "take.mp4", got.start, got.length, args.fps, self.screen.w, self.screen.h, shapes, trail, stills)
+        facts = finish.finish(got.raw, out / "take.mp4", got.start, got.length, args.fps, self.screen.w, self.screen.h, shapes, trail, stills, pace)
         stage("take: cut and checked")
         if not self.job.keep_raw:
             got.raw.unlink()
@@ -208,7 +223,7 @@ class Studio:
         checks = qc.judge(facts, log, got.marks, expected, extra)
         facts["held"] = round(facts["seconds"] - max((t for t, n in facts["changes"] if n > qc.POINTER), default=0), 1)
         facts["changes"] = len(facts["changes"])
-        return {"name": name, "seed": seed, "out": out, "checks": checks, "repeats": sum(n for _, n in facts["repeats"]),
+        return {"name": name, "seed": seed, "pace": pace, "out": out, "checks": checks, "repeats": sum(n for _, n in facts["repeats"]),
                 "facts": facts, "marks": got.marks, "pictures": pictures}
 
     def close(self):
@@ -273,19 +288,25 @@ def run(job):
         if qc.failed(qc.plan_checks(actions)):
             stage(f"seed {seed} plans: {qc.failed(qc.plan_checks(actions))}; taking the next")
             seed += 1
-        for _ in range(job.tries):
+        if job.pace != 1:
+            studio.set_pace(job.pace)
+        for attempt in range(job.tries):
             for name, url in job.targets:
                 # One seed for both halves of a pair: keep a good half.
                 if any(t["seed"] == seed and not qc.failed(t["checks"]) for t in taken[name]):
                     continue
-                got = studio.take(name, url, seed, expected[name])
+                got = studio.take(name, url, seed, expected[name], attempt == job.tries - 1)
                 taken[name].append(got)
                 bad = qc.failed(got["checks"])
-                say(f"TAKE {'' if name == 'clip' else name + ' '}seed {seed}: " + ("; ".join(c[3] for c in bad) if bad else f"{got['facts']['seconds']} s, all {len(got['checks'])} checks ok"))
+                say(f"TAKE {'' if name == 'clip' else name + ' '}seed {seed}{'' if got.get('pace', 1) == 1 else f" at 1/{got['pace']} speed"}: " + ("; ".join(c[3] for c in bad) if bad else f"{got['facts']['seconds']} s, all {len(got['checks'])} checks ok"))
                 if any(c[2] == "flow" for c in bad):
                     return verdict(job, taken, False)
             if all(not qc.failed(t[-1]["checks"]) for t in taken.values()):
                 return verdict(job, taken, True)
+            busy = [c for t in taken.values() for c in qc.failed(t[-1]["checks"]) if c[0] in qc.BUSY]
+            if busy and studio.screen.pace < SLOWEST:
+                studio.set_pace(min(2 * studio.screen.pace, SLOWEST))  # the same take, played slower: a busy machine then keeps up
+                continue
             if len(job.targets) == 1 or any(c[0].startswith("moves") for t in taken.values() for c in qc.failed(t[-1]["checks"])):
                 seed += 1
         return verdict(job, taken, False)
@@ -298,7 +319,7 @@ def verdict(job, taken, good):
     got, kept = {"pass": good, "takes": [], "clips": {}}, {}
     for name, takes in taken.items():
         for t in takes:
-            got["takes"].append({"clip": name, "seed": t["seed"], "failed": [c[3] for c in qc.failed(t["checks"])], **t.get("facts", {})})
+            got["takes"].append({"clip": name, "seed": t["seed"], "pace": t.get("pace", 1), "failed": [c[3] for c in qc.failed(t["checks"])], **t.get("facts", {})})
         usable = [t for t in takes if "facts" in t]
         if not usable:
             continue
@@ -330,7 +351,7 @@ def look(studio):
     """A picture of the app as the flow finds it, and the controls by name."""
     flow, args, app = studio.begin(studio.job.targets[0][1], studio.job.seed, True)
     try:
-        with rx.X11Hand(args.seed, args.speed, args.habits) as hand:
+        with rx.X11Hand(args.seed, args.speed, args.habits, args.strokes) as hand:
             ui = app.open(hand, OUT, 10)
             time.sleep(0.3)
             img = hand.root.get_image(0, 0, studio.screen.w, studio.screen.h, X.ZPixmap, 0xFFFFFFFF)
@@ -353,6 +374,7 @@ def main():
         traceback.print_exc()
         got = {"pass": False, "kind": "machine", "reason": " ".join(str(e).split())[:300]}
     got["speed"] = job.speed
+    got["own_strokes"] = bool(job.strokes)
     if job.habits:
         got["profile"] = job.habits  # realrec --profile verdict.json plans the same again
     got["seconds_in_container"] = round(time.time() - T0, 1)

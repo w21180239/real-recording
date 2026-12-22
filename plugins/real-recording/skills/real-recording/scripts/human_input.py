@@ -28,9 +28,9 @@ TICK = 0.008
 SHORT_MOVE = 120  # px; a shorter move is one stroke
 
 # wpm is effective: first to last key, pauses and corrections included. mouse scales move durations.
-SPEEDS = {"fast": {"wpm": 95, "mouse": 1.0}, "faster": {"wpm": 120, "mouse": 0.8}}
+SPEEDS = {"fast": {"wpm": 95, "mouse": 1.0}}
 DEFAULT_SPEED = "fast"
-ME = "me"  # the speed that takes its numbers from a personal profile
+ME = "me"  # like this machine's user: their recorded mouse strokes (strokes.py) and their profile
 
 # What a personal profile changes (habits.py, learn_fit.py). For the mouse factors on the model below; this is the preset.
 PLAIN = dict.fromkeys(("near", "far", "spread", "throw", "miss", "hit", "two", "bend", "skew", "dwell", "dwell_spread", "hold", "hold_spread"), 1)
@@ -386,8 +386,13 @@ class Hand:
     every key and button on the way out."""
     vk = VK
 
-    def __init__(self, seed=None, speed=DEFAULT_SPEED, habits=None):
-        """habits: a checked profile (habits.py), for the speed "me"; a part it lacks is the preset's."""
+    def __init__(self, seed=None, speed=DEFAULT_SPEED, habits=None, strokes=None):
+        """For the speed "me". habits: a checked profile (habits.py); a part it lacks is the preset's. strokes: a
+        file of recorded strokes (strokes.py), played instead of planning moves."""
+        self.strokes = None
+        if speed == ME and strokes:
+            from strokes import Strokes
+            self.strokes = Strokes(strokes)
         self.speed, self.t0 = SPEEDS[DEFAULT_SPEED if speed == ME else speed], time.perf_counter()
         habits = (speed == ME and habits) or {}
         self.mouse_habits, self.typing_habits = habits.get("mouse") or PLAIN, habits.get("typing")
@@ -481,14 +486,23 @@ class Hand:
             self.check()
             _sleep_until(min(end, time.perf_counter() + 0.05))
 
+    def now(self):
+        return time.perf_counter()  # this module's clock: a dry run swaps it for a faster one
+
     def note(self, k, **what):
         self.log.append({"k": k, "t": round(time.perf_counter() - self.t0, 3), **what})
 
     def move(self, x, y, size=40, slow=1.0, care=1.0, loose=False):
         self.check()
         x0, y0 = self.at or cursor()
-        plan = plan_move(self.rng, x0, y0, x, y, size, self.speed["mouse"] * slow, care, loose, self.mouse_habits)
-        self.note("move", **(shape(plan) or {}))
+        # With the button down people steer; that is planned. Everything else is a stroke once made by hand.
+        real = self.strokes and care == 1 and self.strokes.move(self.rng, x0, y0, x, y, self.bounds, loose)
+        plan = real[0] if real else plan_move(self.rng, x0, y0, x, y, size, self.speed["mouse"] * slow, care, loose, self.mouse_habits)
+        self.follow(plan, **({"real": True} if real else {}))
+        return real[1] if real else None
+
+    def follow(self, plan, **what):
+        self.note("move", **(shape(plan) or {}), **what)
         t0, late = time.perf_counter(), 0.0
         for t, px, py in plan:
             _sleep_until(t0 + t)
@@ -506,14 +520,19 @@ class Hand:
         self._mouse(LEFT_UP)
 
     def click(self, x, y, size=40, times=1):
-        self.move(x, y, size)
-        self.wait(pause_before_click(self.rng, self.speed["mouse"], self.mouse_habits))
+        real = self.move(x, y, size)
+        if real:
+            self.wait(min(real["dwell"], 400) / 1000)
+        else:
+            self.wait(pause_before_click(self.rng, self.speed["mouse"], self.mouse_habits))
         self.note("click")
         for i in range(times):
-            if i:
+            if i and self.strokes:
+                self.wait(self.strokes.again(self.rng))
+            elif i:
                 self.wait(0.08, 0.14)
             self.press()
-            time.sleep(button_hold(self.rng, self.mouse_habits))
+            time.sleep(_clip(real["hold"] / 1000, 0.04, 0.2) if real else button_hold(self.rng, self.mouse_habits))
             self.release()
         self.wait(0.08, 0.18)  # the hand does not leave in the same instant
 
@@ -536,7 +555,7 @@ class Hand:
 
     def scroll(self, notches):
         """Positive scrolls down."""
-        for gap, n in plan_scroll(self.rng, notches):
+        for gap, n in (self.strokes.scroll if self.strokes else plan_scroll)(self.rng, notches):
             self.wait(gap)
             self.check()
             self._mouse(WHEEL, data=-120 if notches > 0 else 120)

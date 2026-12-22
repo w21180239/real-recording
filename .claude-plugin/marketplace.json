@@ -1,13 +1,13 @@
 {
-  "name": "realrecording",
+  "name": "real-recording",
   "owner": {
     "name": "w21180239"
   },
   "description": "Scripted screen recordings with a real cursor, made in a container.",
   "plugins": [
     {
-      "name": "realrecording",
-      "source": "./plugins/realrecording",
+      "name": "real-recording",
+      "source": "./plugins/real-recording",
       "description": "Lets an agent record a checked 1080p60 clip of a web page or Linux program from a short flow file. The system cursor moves and the keys are typed in a container, so nobody's screen, mouse or keyboard is used."
     }
   ]

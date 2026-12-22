@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           want="${GITHUB_REF_NAME#v}"
-          have=$(python plugins/realrecording/skills/realrecording/scripts/realrec.py --version)
+          have=$(python plugins/real-recording/skills/real-recording/scripts/realrec.py --version)
           if [[ "$want" != "$have" ]]; then
             echo "::error::tag $want, realrec --version $have"
             exit 1

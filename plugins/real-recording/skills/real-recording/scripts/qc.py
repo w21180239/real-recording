@@ -9,8 +9,10 @@ FROZEN = 6.0         # s in which nothing but a resting pointer changes
 LEAD = 0.4           # s of video before the flow's clock starts (record_x11.LEAD)
 HOLD = 0.8           # s the last change stays on screen
 GAP = 60             # ms between two grabs of which the second shows something new
+RESTLESS = 0.25      # share of frames with something new from which a page counts as always moving
 POINTER = 150        # changed pixels of a 480x270 picture: more than a moved pointer
 LATE = 40            # ms an input event came after its plan
+BUSY = "no repeated frames", "even capture", "input on time"  # failures of a machine that did not keep up
 
 
 def moves_of(actions):
@@ -32,7 +34,7 @@ def nervous(moves):
 
 def plan_checks(actions):
     """What the seed alone decides: known after the dry run, before anything is recorded."""
-    m = moves_of(actions)
+    m = [a for a in moves_of(actions) if not a.get("real")]  # a recorded stroke is a person's as it is
     return [("moves differ", not alike(m), "take", "the moves are too alike"),
             ("moves calm", not nervous(m), "take", "two corrections in most moves")]
 
@@ -50,6 +52,9 @@ def judge(facts, actions, marks, expected_marks, windows=()):
     seen = 1 - facts["unseen"] / facts["moving"] if facts["moving"] else 0
     frozen, since = still(facts["changes"], facts["seconds"], actions)
     big = [t for t, n in facts["changes"] if n > POINTER]
+    last = big[-1] if big else 0
+    if len(big) > RESTLESS * facts["frames"]:  # an animation never ends: what stays is the state after the last action
+        last = max((a["t"] + LEAD + a.get("ms", 0) / 1000 for a in actions), default=0)
     late = max((a.get("late", 0) for a in actions), default=0)
     names = [n for n, _ in marks]
     return [
@@ -61,7 +66,7 @@ def judge(facts, actions, marks, expected_marks, windows=()):
         ("length", LENGTH[0] <= facts["seconds"] <= LENGTH[1], "flow", f"the clip is {facts['seconds']} s long, not {LENGTH[0]}-{LENGTH[1]} s"),
         ("not frozen", frozen <= FROZEN, "flow", f"nothing but the pointer changes for {frozen:.1f} s from {since:.1f} s on: cut or shorten that wait"),
         ("something happens", bool(big), "flow", "nothing but the pointer changes"),
-        ("result stays", not big or facts["seconds"] - big[-1] >= HOLD, "flow", "the last change is on screen too briefly: end with ui.read(1.4, 1.9)"),
+        ("result stays", not big or facts["seconds"] - last >= HOLD, "flow", "the last change is on screen too briefly: end with ui.read(1.4, 1.9)"),
         ("marks", names == list(expected_marks) and all(0 <= t <= facts["seconds"] for _, t in marks), "flow",
          f"marks {names} differ from the dry run's {list(expected_marks)}"),
         ("no other window", not windows, "flow", f"another window came up: {', '.join(windows)}; name it in WINDOWS if it belongs to the story"),

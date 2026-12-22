@@ -16,7 +16,7 @@ import time
 import unittest
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/realrecording/skills/realrecording/scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/real-recording/skills/real-recording/scripts"
 sys.path.insert(0, str(SCRIPTS))
 LIVE = os.environ.get("REALREC_LIVE") == "1" and os.name == "nt"
 if LIVE:

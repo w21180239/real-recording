@@ -64,7 +64,7 @@ The example recorded with a profile of each user from 1500 clicks and 30000 keys
 | average | 14.72 s | 2 | 72 wpm |
 | quick and sloppy | 11.37 s | 1 | 106 wpm |
 
-Quick strokes cost takes. With the quick profile 5 of 8 single takes passed (seeds 11 to 18), with the `faster` preset 5 of 6 (seeds 11 to 16).
+Quick strokes cost takes. With the quick profile 5 of 8 single takes passed (seeds 11 to 18).
 
 ## Picture quality
 

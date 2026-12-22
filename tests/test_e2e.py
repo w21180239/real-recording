@@ -10,9 +10,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-REALREC = ROOT / "plugins/realrecording/skills/realrecording/scripts/realrec.py"
+REALREC = ROOT / "plugins/real-recording/skills/real-recording/scripts/realrec.py"
 sys.path[:0] = [str(REALREC.parent), str(ROOT / "tests")]
 APPS, FLOWS = ROOT / "evals/apps", ROOT / "evals/flows"
 
@@ -100,6 +101,28 @@ class EndToEndTest(unittest.TestCase):
     def test_linux_program(self):
         code, lines, _ = self.clip(FLOWS / "labels.py")
         self.assertEqual(code, 0, lines)
+
+    def test_own_strokes(self):
+        """A clip that plays recorded strokes, from an invented recording, and leaves none of them in the results."""
+        import test_strokes
+        data = Path(self.tmp.name) / "data"
+        (data / "learn").mkdir(parents=True)
+        test_strokes.recording(data / "learn")
+        with mock.patch.dict(os.environ, REALREC_DATA=str(data)):
+            code, lines, verdict = self.clip(FLOWS / "stock.py", "--with", str(APPS / "stock"), "--url", str(APPS / "stock/index.html"))
+        self.assertEqual((code, lines[-1][:4]), (0, "PASS"), lines)
+        self.assertIn("still a scripted recording", lines[0])
+        self.assertEqual((verdict["speed"], verdict["own_strokes"]), ("me", True))
+        moves = [a for a in json.loads((self.out / "take/clip/actions.json").read_text())["actions"] if a["k"] == "move"]
+        self.assertTrue(moves and all(m.get("real") for m in moves), moves)
+        self.assertEqual([p.name for p in self.out.rglob("*strokes*")], [])
+
+    def test_webgl_page_played_slowly(self):
+        """The clocks of the page run at half speed; the clip must not show it."""
+        code, lines, verdict = self.clip(FLOWS / "webgl.py", "--pace", "2")
+        self.assertEqual(code, 0, lines)
+        self.assertEqual(verdict["takes"][0]["pace"], 2)
+        self.assertLess(verdict["takes"][0]["seconds"], 15)
 
     def test_profile(self):
         """A clip that moves and types like an invented user."""

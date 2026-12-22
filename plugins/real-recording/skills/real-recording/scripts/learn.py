@@ -1,6 +1,7 @@
 """Learn how you move and type, so that clips made on this machine do it more like you. Off until you start it.
 
-  realrec learn start            record in the background from now on, and after each logon (Windows)
+  realrec learn start [--mouse-only]
+                                 record in the background from now on, and after each logon (Windows)
   realrec learn stop             stop, and no longer start at logon; what was learned stays
   realrec learn status           running or not, how much there is, where it is
   realrec learn pause | resume   not for now, also across logons
@@ -68,7 +69,11 @@ def status(home):
             print("           it starts from another copy of RealRecording; `realrec learn start` here moves it")
     else:
         print("recorder   only on Windows")
+    if (home / "mouse-only").exists():
+        print("           the mouse only, no keyboard")
     size(home)
+    import strokes
+    print("strokes   ", "clips play your own recorded moves" if home.is_dir() and strokes.find() else f"not yet: {strokes.ENOUGH} clicks are needed for clips to play your own moves")
     profile = current(home)
     print(f"profile    {profile['name'] if profile else 'none yet'}" + (" (kept by rollback)" if (home / "pinned").exists() else ""))
     print(f"data       {home}")
@@ -82,6 +87,8 @@ def current(home):
 
 def start(home, args):
     li = recorder()
+    if "--mouse-only" in args:
+        print("--mouse-only: the keyboard is left out, whatever is said about it below.\n")
     print(START.format(min=ll.MIN_KEYS, home=home, hours=ll.MAX_ACTIVE // 3600, keys=ll.MAX_KEYS))
     if "--yes" not in args:
         if not sys.stdin or not sys.stdin.isatty():
@@ -93,6 +100,7 @@ def start(home, args):
         if not agreed:
             sys.exit("NOT STARTED")
     li.private(home)
+    (home / "mouse-only").touch() if "--mouse-only" in args else (home / "mouse-only").unlink(missing_ok=True)
     (home / "paused").unlink(missing_ok=True)
     li.halt()
     li.autostart(True)
@@ -108,7 +116,7 @@ def clean(home, patterns):
     return len(gone)
 
 
-RECORDED = "seg-*", "keys-*", "keys.tmp"
+RECORDED = "seg-*", "keys-*", "keys.tmp", "strokes.json.gz", "strokes.json.tmp"
 
 
 def with_recorder_stopped(home, work):
@@ -181,6 +189,7 @@ def main():
         if hi < lo:
             sys.exit("TO is before FROM")
         samples, active, clicks, keys = with_recorder_stopped(home, lambda: ll.drop(home, lo, hi))
+        clean(home, ("strokes.json.gz",))  # made again from what is left
         print(f"REMOVED {samples} mouse samples ({active:.0f} s of movement, {clicks} clicks) and {keys} counted keys")
         if current(home):
             print("The profile was made with them: realrec learn fit makes a new one, realrec learn forget deletes it too.")
@@ -192,7 +201,7 @@ def main():
             li = recorder()
             li.autostart(False)
             li.halt()
-        gone = clean(home, (*RECORDED, "profile*.json", "profile.tmp", "devices.json", "paused", "pinned", "error.txt")) if home.exists() else 0
+        gone = clean(home, (*RECORDED, "profile*.json", "profile.tmp", "devices.json", "paused", "pinned", "mouse-only", "error.txt")) if home.exists() else 0
         if home.exists() and not any(home.iterdir()):
             home.rmdir()
         print(f"FORGOTTEN: the recorder is off and {gone} files are deleted")

@@ -16,7 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "plugins/realrecording/skills/realrecording/scripts"), str(ROOT / "tests")]
+sys.path[:0] = [str(ROOT / "plugins/real-recording/skills/real-recording/scripts"), str(ROOT / "tests")]
 import habits
 import learn
 import learn_log as ll
@@ -116,8 +116,9 @@ class RecorderTest(unittest.TestCase):
         def free(rect):
             rect._obj.right = rect._obj.bottom = 100_000  # not clipped
 
+        self.asked = asked = []
         clock = mock.Mock(perf_counter=lambda: 100 + wakes[min(at[0], len(wakes) - 1)][0])
-        fake = {"MsgWaitForMultipleObjectsEx": wait, "GetRawInputBuffer": read, "RegisterRawInputDevices": lambda *a: True,
+        fake = {"MsgWaitForMultipleObjectsEx": wait, "GetRawInputBuffer": read, "RegisterRawInputDevices": lambda want, n, size: asked.append([(d.page, d.usage) for d in want]) or True,
                 "GetForegroundWindow": lambda: fronts[at[0]] if fronts else 11, "GetCursorInfo": pointer, "GetClipCursor": free}
         with mock.patch.multiple(li.user32, **fake), mock.patch.object(li, "NAME", "RealRecordingLearnTest"), mock.patch.object(li, "time", clock), \
                 mock.patch.object(li, "in_game", lambda hwnd, listed: hwnd == 22), mock.patch.object(li.kernel32, "WaitForSingleObject", lambda *a: 0), \
@@ -135,6 +136,14 @@ class RecorderTest(unittest.TestCase):
         [(path, _, clicks, _)] = ll.segments(self.home)
         self.assertEqual(clicks, 2)
         self.assertEqual([r[0] is None for r in ll.rows(ll.read_text(path))], [False, True])
+
+    def test_mouse_only_never_asks_for_the_keyboard(self):
+        one = [(0, mouse(7, ll.LEFT_DOWN))]
+        self.play(list(one))
+        self.assertIn((1, 6), self.asked[0])
+        (self.home / "mouse-only").touch()
+        self.play(list(one))
+        self.assertEqual(self.asked, [[(1, 2), (0x0D, 5)]])
 
     def wakes(self, text, **how):
         return [(t, key(vk, down, **how)) for t, down, vk in su.strokes(su.USERS["average"], text, random.Random(3))]

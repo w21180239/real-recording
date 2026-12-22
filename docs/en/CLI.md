@@ -3,7 +3,7 @@
 `realrec` is a Python program without dependencies (Python 3.10.12, 3.11.4, or 3.12 and later). Install it with `uv tool install` or `pipx install`, or run the copy inside the skill:
 
 ```bash
-python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --out out
+python plugins/real-recording/skills/real-recording/scripts/realrec.py flow.py --out out
 ```
 
 | Command | Does |
@@ -17,9 +17,10 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | `realrec pair flow.py --before URL --after URL --out pair` | One unchecked take per build and their pictures side by side. A flow with `BEFORE` and `AFTER` is the checked way |
 | `realrec pair --sheet a/take.json b/take.json --out sheet.png` | Puts the marks of two takes side by side |
 | `realrec measure [--texts sentences.json]` | Prints what the mouse and typing planners do at each speed. Sends no input |
+| `realrec blind` | How well a classifier tells each speed from the moves you recorded, see [MOTION.md](./MOTION.md) |
 | `realrec --version` | Version |
 
-`track`, `pair` and `measure` need numpy and OpenCV on your machine: install `realrecording[tools]`, as in `uv tool install "realrecording[tools] @ git+https://github.com/w21180239/realrecording"`. `track` and `pair` also need ffmpeg, and `measure --texts` needs Node.js.
+`track`, `pair`, `measure` and `blind` need packages on your machine (numpy, OpenCV, scikit-learn): install `real-recording[tools]`, as in `uv tool install "real-recording[tools] @ git+https://github.com/w21180239/real-recording"`. `track` and `pair` also need ffmpeg, and `measure --texts` needs Node.js.
 
 ## Options
 
@@ -27,8 +28,9 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | --- | --- | --- |
 | `--out` | required | Folder for the results |
 | `--seed` | 7 | Same seed, same planned motion and typing |
-| `--tries` | 5 | Takes at most. A take that fails by bad luck is followed by one with the next seed; a pair keeps its seed |
-| `--speed` | `me` if this machine has a profile, otherwise `fast` | `fast`, `faster`, or `me` for the profile from `realrec learn`. See [MOTION.md](./MOTION.md) |
+| `--tries` | 5 | Takes at most. When the machine was too busy, the same take is played again slower; other bad luck gets the next seed, and a pair keeps its seed |
+| `--speed` | `me` once `realrec learn` has enough, otherwise `fast` | `me` plays your own recorded strokes, or uses your profile; `fast` is the preset. See [MOTION.md](./MOTION.md) |
+| `--pace` | 1 | Plays and captures 2, 4 or 8 times slower; the clip has normal speed. For heavy pages and weak machines. Raised by itself when frames get lost, see [CONTAINER.md](./CONTAINER.md) |
 | `--profile FILE` | this machine's | A profile from elsewhere, or the `verdict.json` of an earlier clip |
 | `--set NAME=VALUE` | none | Changes one of the flow's `VALUES`. Repeatable |
 | `--url`, `--before`, `--after`, `--serve`, `--base`, `--network` | from the flow | Replace the setting of the same name |
@@ -67,7 +69,7 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 
 `REALREC_DOCKER` sets the Docker command, for example `wsl -d Ubuntu -u root -e docker`. Without it, `docker` on the PATH is used, then Docker in the default WSL distribution.
 
-`REALREC_DATA` sets the folder in which `realrec learn` keeps its data, see [LEARNING.md](./LEARNING.md).
+`REALREC_DATA` sets the folder in which `realrec learn` keeps its data. A clone that has a folder `my-data` uses that one, and git ignores it, see [LEARNING.md](./LEARNING.md).
 
 ## The same clip with one value changed
 

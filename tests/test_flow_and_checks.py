@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/realrecording/skills/realrecording/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/real-recording/skills/real-recording/scripts"))
 import human_input as hi
 import lint
 import qc
@@ -68,6 +68,11 @@ class CheckTest(unittest.TestCase):
 
     def test_good_take(self):
         self.assertEqual(self.bad(), [])
+
+    def test_a_page_that_never_rests_is_judged_by_its_last_action(self):
+        always = [(k / 60, 900) for k in range(720)]
+        self.assertEqual(self.bad(changes=always), [])
+        self.assertEqual(self.bad(changes=always, actions=ACTIONS + [{**move(500, 3), "t": 10.9}]), ["result stays"])
 
     def test_each_broken_take_fails_its_own_check(self):
         for want, change in (

@@ -17,15 +17,21 @@
 
 ## 镜像
 
-`realrec doctor` 会构建录制镜像，约占磁盘 2.6 GB。`BASE` 和 `PACKAGES` 在第一次使用时各会多一个镜像。镜像名是 `realrecording-` 加一个哈希。更新之后，`realrec doctor --prune` 会删掉旧的。
+`realrec doctor` 会构建录制镜像，约占磁盘 2.6 GB。`BASE` 和 `PACKAGES` 在第一次使用时各会多一个镜像。镜像名是 `real-recording-` 加一个哈希。更新之后，`realrec doctor --prune` 会删掉旧的。
 
 ## 一次录制需要什么
 
-2.5 GB 空闲内存和 4 个核心。一次只录一段。如果反复出现 `the capture stood still` 或 `repeated frames`，说明有别的东西占着机器。
+2.5 GB 空闲内存和 4 个核心。一次只录一段。机器忙或性能弱时，片段照样干净，只是要多花时间，见下文。
+
+## 机器跟不上时
+
+丢了帧的录制会放慢时钟重来。一个小库（[pace.c](../../plugins/real-recording/skills/real-recording/container/pace.c)）让页面和显示都慢 2 倍、4 倍，最后 8 倍；输入和抓屏也按这个节奏进行，最后按正常速度合成。动画、定时器和页面自己的时钟都和成片一致。`--pace 2` 直接从慢 2 倍开始。
+
+容器里的服务器和网络不会放慢，所以在片段里它们的响应比实际快。带音频或视频文件的页面没有试过。
 
 ## 和桌面电脑不一样的地方
 
-- 页面绘制不用 GPU。WebGL、视频和重动画达不到 60 fps。
+- 页面绘制不用 GPU。WebGL 可以用，但整页的着色器在 CPU 上只有约 20 fps；这类页面会放慢时钟来录，成片是 60 fps。
 - Linux 上的 Chromium 每格滚轮滚动 120 px。
 - GTK 程序在你打字时会隐藏光标，和真实的 Linux 桌面一样。
 - 字体有 DejaVu、Liberation 和 Noto CJK。页面需要别的字体，就得自己带上，或者把字体包写进 `PACKAGES`。

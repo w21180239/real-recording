@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: docker
-    directory: /plugins/realrecording/skills/realrecording/container
+    directory: /plugins/real-recording/skills/real-recording/container
     schedule:
       interval: monthly
   - package-ecosystem: github-actions

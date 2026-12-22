@@ -21,7 +21,7 @@ def old_images(docker):
     """Recorder images built from another version of the Dockerfile, also those with BASE or PACKAGES."""
     rows = subprocess.run([*docker, "images", "--format", "{{.Repository}}", "--filter", f"label={rc.LABEL}"], capture_output=True, text=True).stdout.split()
     now = subprocess.run([*docker, "images", "--format", "{{.Repository}}", "--filter", f"label={rc.LABEL}={rc.recipe()}"], capture_output=True, text=True).stdout.split()
-    return sorted({r for r in rows if r.startswith("realrecording-")} - set(now))
+    return sorted({r for r in rows if r.startswith("real-recording-")} - set(now))
 
 
 def main():

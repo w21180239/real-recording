@@ -19,7 +19,7 @@ import cv2
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "plugins/realrecording/skills/realrecording/scripts"))
+sys.path.insert(0, str(HERE.parent / "plugins/real-recording/skills/real-recording/scripts"))
 import track  # noqa: E402
 
 # clip: (tag at the start, tag at the end, pointer moves at least)

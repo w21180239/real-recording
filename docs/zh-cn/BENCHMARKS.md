@@ -64,7 +64,7 @@ Claude Sonnet 5.5，medium effort，headless，只给 skill、一个示例应用
 | 普通 | 14.72 s | 2 | 72 wpm |
 | 快而毛躁 | 11.37 s | 1 | 106 wpm |
 
-动作快就要多录几次。用快的那份 profile 单次录制，8 次里 5 次通过（seed 11 到 18）；用 `faster` 预设，6 次里 5 次通过（seed 11 到 16）。
+动作快就要多录几次。用快的那份 profile 单次录制，8 次里 5 次通过（seed 11 到 18）。
 
 ## 画质
 

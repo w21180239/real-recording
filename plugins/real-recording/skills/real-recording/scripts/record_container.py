@@ -23,8 +23,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DOCKERFILE = HERE.parent / "container/Dockerfile"
-LABEL = "realrecording.recipe"
-PARTS = "human_input.py", "habits.py", "record.py", "record_x11.py", "finish.py", "track.py", "widgets.py", "humantype.mjs"
+LABEL = "real-recording.recipe"
+PARTS = "human_input.py", "habits.py", "record.py", "record_x11.py", "finish.py", "track.py", "widgets.py", "strokes.py", "humantype.mjs"
 
 
 def find_docker():
@@ -38,7 +38,8 @@ def find_docker():
 
 
 def dockerfile():
-    return DOCKERFILE.read_bytes().replace(b"\r\n", b"\n")
+    """The recipe with container/pace.c inside: the build gets no other files."""
+    return DOCKERFILE.read_bytes().replace(b"@pace.c@", DOCKERFILE.with_name("pace.c").read_bytes().strip()).replace(b"\r\n", b"\n")
 
 
 def recipe():
@@ -71,8 +72,8 @@ def build(docker, base, packages=(), log=None):
             sys.exit(f"no image {base}")
         ident = have(docker, base)
     label = ["--label", f"{LABEL}={recipe()}"]
-    tag = "realrecording-" + hashlib.sha256(text + ident.encode()).hexdigest()[:12]
-    more = "realrecording-" + hashlib.sha256((tag + " ".join(sorted(packages))).encode()).hexdigest()[:12]
+    tag = "real-recording-" + hashlib.sha256(text + ident.encode()).hexdigest()[:12]
+    more = "real-recording-" + hashlib.sha256((tag + " ".join(sorted(packages))).encode()).hexdigest()[:12]
     if packages and have(docker, more):
         return more
     if not have(docker, tag):
@@ -107,12 +108,16 @@ def main():
     ap.add_argument("--network", default="bridge")
     ap.add_argument("--with", dest="extra", action="append", default=[], metavar="PATH", help="also copy this beside the flow")
     ap.add_argument("--again")
+    ap.add_argument("--strokes")
     ap.add_argument("--memory", default="2500m")
     args, rest = ap.parse_known_args()
     flow, out = Path(args.flow).resolve(), Path(args.out).resolve()
     files = {f"work/{flow.name}": flow}
     files |= {f"rec/skill/scripts/{n}": HERE / n for n in PARTS}
     files |= {f"work/{Path(p).resolve().name}": Path(p).resolve() for p in args.extra}
+    if args.strokes:
+        files["rec/strokes.json.gz"] = Path(args.strokes)
+        rest += ["--strokes", "/rec/strokes.json.gz"]
     if args.again:
         files["rec/again.json"] = Path(args.again)
         rest += ["--again", "/rec/again.json"]
@@ -122,7 +127,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     try:
         subprocess.run([*docker, "create", "--name", name, "--init", "--memory", args.memory, "--shm-size", "512m", "--cap-add", "SYS_NICE", "--network", args.network,
-                        tag, "/opt/realrecording/bin/python", "/rec/skill/scripts/record_x11.py", "@/rec/args"],
+                        tag, "/opt/real-recording/bin/python", "/rec/skill/scripts/record_x11.py", "@/rec/args"],
                        check=True, stdout=subprocess.DEVNULL)
         subprocess.run([*docker, "cp", "-", f"{name}:/"], input=pack(files), check=True, stdout=subprocess.DEVNULL)
         failed = subprocess.run([*docker, "start", "-a", name]).returncode

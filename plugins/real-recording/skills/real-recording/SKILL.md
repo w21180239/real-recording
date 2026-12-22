@@ -1,5 +1,5 @@
 ---
-name: realrecording
+name: real-recording
 description: Use when a screen recording of a web page or program must be made by a script yet look like a person at the desk - a demo clip, bug reproduction, before/after video or walkthrough recorded unattended, or one that looks robotic, too uniform or too fast (录屏, 演示视频, 复现录屏, 录屏太匀速, 像机器人). Not for typing into the user's own browser, or for recording what the user does.
 ---
 

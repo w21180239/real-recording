@@ -102,9 +102,27 @@ class Encoder:
         self.box.close()
 
 
-def finish(raw, mp4, start, length, fps, w, h, shapes=None, trail=(), stills=()):
+def doomed(raw, start, length, fps, trail, pace=1):
+    """Seconds at which the capture paused for more than two frames while the pointer went on by more than 12 px: such
+    a take has repeated frames for certain. Reads only the time stamps, so a lost take costs no cut."""
+    with av.open(str(raw)) as box:
+        at = sorted(float(p.pts * p.time_base) for p in box.demux(video=0) if p.pts is not None)
+    offset = time.time() - time.monotonic() if at and at[0] < 1e9 else 0.0
+    bad = []
+    for a, b in zip(at, at[1:]):
+        a, b = a + offset, b + offset
+        if b - a > 2.2 / fps * pace and start <= a and b <= start + length * pace:
+            way = [p[1:] for p in trail if a <= p[0] <= b]
+            if len(way) > 1 and math.dist(way[0], way[-1]) > 12:
+                bad.append(round((a - start) / pace, 2))
+    return bad
+
+
+def finish(raw, mp4, start, length, fps, w, h, shapes=None, trail=(), stills=(), pace=1):
     """Write mp4 and return the facts for qc.judge. start: time.time() of the first frame. shapes: cursor
-    pictures, to follow the pointer. trail: (time, x, y) of its moves. stills: seconds at which a picture is kept."""
+    pictures, to follow the pointer. trail: (time, x, y) of its moves. stills: seconds at which a picture is kept.
+    pace: how many times slower than the video it was played and captured."""
+    trail = [(start + (t - start) / pace, *p) for t, *p in trail]
     save, at, gray = Encoder(mp4, w, h, fps), [], {}
     path = track.Follower(shapes) if shapes else None
     want = {min(round(t * fps), round(length * fps) - 1): t for t in stills}
@@ -117,7 +135,8 @@ def finish(raw, mp4, start, length, fps, w, h, shapes=None, trail=(), stills=())
         return gray["img"]
 
     def noted():
-        for got in grabs(raw):
+        for t, *rest in grabs(raw):
+            got = start + (t - start) / pace, *rest
             at.append(got[0])
             alike.append(got[2])
             yield got

@@ -16,4 +16,4 @@ English | [简体中文](./zh-cn/README.md)
 | Third-party software | [en/THIRD-PARTY.md](./en/THIRD-PARTY.md) | [zh-cn/THIRD-PARTY.md](./zh-cn/THIRD-PARTY.md) |
 | Changelog | [en/CHANGELOG.md](./en/CHANGELOG.md) | [zh-cn/CHANGELOG.md](./zh-cn/CHANGELOG.md) |
 
-The skill itself, which the agent reads, is [plugins/realrecording/skills/realrecording/SKILL.md](../plugins/realrecording/skills/realrecording/SKILL.md), with shorter references beside it.
+The skill itself, which the agent reads, is [plugins/real-recording/skills/real-recording/SKILL.md](../plugins/real-recording/skills/real-recording/SKILL.md), with shorter references beside it.

@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SKILL = HERE.parent / "plugins/realrecording/skills/realrecording"
+SKILL = HERE.parent / "plugins/real-recording/skills/real-recording"
 CLIPS = {"stock": ["clip.mp4"], "cart": ["before.mp4", "after.mp4"], "labels": ["clip.mp4"]}
 MACHINE = ("realrec", "ffmpeg", "ffprobe", "docker")
 # The real desktop belongs to the person at the PC: refuse the Windows recorder.
@@ -37,7 +37,7 @@ def run(scenario, where, args):
     shutil.rmtree(where, ignore_errors=True)
     (where / "out").mkdir(parents=True)
     shutil.copytree(HERE / "apps" / scenario, where / "app")
-    shutil.copytree(SKILL, where / ".claude/skills/realrecording", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(SKILL, where / ".claude/skills/real-recording", ignore=shutil.ignore_patterns("__pycache__"))
     (where / ".claude/guard.py").write_text(GUARD, encoding="utf-8")
     guard = {"type": "command", "command": f'"{Path(sys.executable).as_posix()}" "{(where / ".claude/guard.py").as_posix()}"'}
     (where / ".claude/settings.json").write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [guard]}]}}))

@@ -3,7 +3,7 @@
 `realrec` 是一个没有依赖的 Python 程序（Python 3.10.12、3.11.4，或 3.12 及以上）。用 `uv tool install` 或 `pipx install` 安装，或者直接运行 skill 里的那份：
 
 ```bash
-python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --out out
+python plugins/real-recording/skills/real-recording/scripts/realrec.py flow.py --out out
 ```
 
 | 命令 | 作用 |
@@ -17,9 +17,10 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | `realrec pair flow.py --before URL --after URL --out pair` | 每个版本录一次，不做检查，并把画面并排放。想要有检查的版本，请在 flow 里写 `BEFORE` 和 `AFTER` |
 | `realrec pair --sheet a/take.json b/take.json --out sheet.png` | 把两次录制的标记时刻并排放 |
 | `realrec measure [--texts sentences.json]` | 打印鼠标和打字规划在各档速度下的数据。不发送任何输入 |
+| `realrec blind` | 让分类器分辨各档速度和你记录的真实移动，见 [MOTION.md](./MOTION.md) |
 | `realrec --version` | 版本号 |
 
-`track`、`pair` 和 `measure` 需要本机有 numpy 和 OpenCV：安装 `realrecording[tools]`，例如 `uv tool install "realrecording[tools] @ git+https://github.com/w21180239/realrecording"`。`track` 和 `pair` 还需要 ffmpeg，`measure --texts` 需要 Node.js。
+`track`、`pair` 和 `measure` 需要本机有 numpy 和 OpenCV：安装 `real-recording[tools]`，例如 `uv tool install "real-recording[tools] @ git+https://github.com/w21180239/real-recording"`。`track` 和 `pair` 还需要 ffmpeg，`measure --texts` 需要 Node.js。
 
 ## 选项
 
@@ -27,8 +28,9 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 | --- | --- | --- |
 | `--out` | 必填 | 存放结果的文件夹 |
 | `--seed` | 7 | 同一个 seed，同样的动作和打字规划 |
-| `--tries` | 5 | 最多录几次。因运气不好而失败时，下一次换下一个 seed；录对比时 seed 不变 |
-| `--speed` | 这台机器有 profile 时是 `me`，否则是 `fast` | `fast`、`faster`，或 `me`（来自 `realrec learn` 的 profile）。见 [MOTION.md](./MOTION.md) |
+| `--tries` | 5 | 最多录几次。机器太忙时，同一次录制会放慢重来；其他运气问题换下一个 seed，录对比时 seed 不变 |
+| `--speed` | `realrec learn` 数据够了就是 `me`，否则是 `fast` | `me` 重放你自己记录的动作，或用你的 profile；`fast` 是预设。见 [MOTION.md](./MOTION.md) |
+| `--pace` | 1 | 放慢 2、4 或 8 倍来演和抓屏，成片仍是正常速度。用于很重的页面和性能弱的机器。丢帧时会自动调高，见 [CONTAINER.md](./CONTAINER.md) |
 | `--profile FILE` | 这台机器的 | 别处的 profile，或以前某段片段的 `verdict.json` |
 | `--set NAME=VALUE` | 无 | 修改 flow 的 `VALUES` 中的一项。可重复 |
 | `--url`、`--before`、`--after`、`--serve`、`--base`、`--network` | 取自 flow | 覆盖同名设置 |
@@ -67,7 +69,7 @@ python plugins/realrecording/skills/realrecording/scripts/realrec.py flow.py --o
 
 `REALREC_DOCKER` 指定 Docker 命令，例如 `wsl -d Ubuntu -u root -e docker`。没有设置时，先用 PATH 上的 `docker`，再用默认 WSL 发行版里的 Docker。
 
-`REALREC_DATA` 指定 `realrec learn` 存放数据的文件夹，见 [LEARNING.md](./LEARNING.md)。
+`REALREC_DATA` 指定 `realrec learn` 存放数据的文件夹。如果 clone 里有 `my-data` 文件夹就用它，git 会忽略它，见 [LEARNING.md](./LEARNING.md)。
 
 ## 只改一个值，再录同一段
 

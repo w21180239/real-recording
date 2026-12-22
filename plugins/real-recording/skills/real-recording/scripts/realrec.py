@@ -1,4 +1,4 @@
-"""The realrec command: realrec flow.py --out out, or realrec doctor|learn|track|pair|measure.
+"""The realrec command: realrec flow.py --out out, or realrec doctor|learn|track|pair|measure|blind.
 
 Needs no installation: python realrec.py flow.py --out out does the same.
 """
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 VERSION = "0.1.0"
-COMMANDS = "doctor", "learn", "track", "pair", "measure"
+COMMANDS = "doctor", "learn", "track", "pair", "measure", "blind"
 
 
 def main(how="realrec"):
@@ -26,7 +26,7 @@ def main(how="realrec"):
     try:
         tool = importlib.import_module(name)
     except ModuleNotFoundError as e:
-        sys.exit(f"realrec {name} needs the package {e.name}: pip install numpy opencv-python-headless, or install realrecording[tools]")
+        sys.exit(f"realrec {name} needs the package {e.name}: pip install numpy opencv-python-headless scikit-learn, or install real-recording[tools]")
     if name == "clip":
         tool.HOW = how
     tool.main()

@@ -14,8 +14,7 @@
 - Files are copied in and out; the container sees nothing else of the machine and leaves nothing running.
 - A change that lasts one frame (16 ms) is in the video in 82-100 of 100 cases. For a bug clip that hangs on one such frame, check that it was caught.
 - Chrome on Linux scrolls 120 px per wheel notch. GTK programs hide the pointer while text is typed, as on a real desktop.
-- Pages are drawn without a GPU: WebGL, video and heavy animation do not reach 60 fps.
-- `FAIL ... the capture stood still` or `repeated frames` again and again: something else keeps the machine busy.
+- Pages are drawn without a GPU, WebGL too (about 20 fps for a full-page shader). The clip still has 60: when frames get lost, the same take is played again with the clocks of page and display 2, 4, then 8 times slower and put together at normal speed. `--pace 2` starts there. Servers and network are not slowed; audio and video files were not tried.
 
 ## A Windows program under Wine
 

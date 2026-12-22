@@ -1,6 +1,6 @@
 """Record one take of a flow on a virtual X display: Linux, usually inside record_container.py's container.
 
-  python record_x11.py flow.py --out takes/1 --seed 7 [--speed fast|faster|me] [--serve "CMD"] [--size 1920x1080]
+  python record_x11.py flow.py --out takes/1 --seed 7 [--speed fast|me] [--serve "CMD"] [--size 1920x1080]
 
 Same flow files, planners and output as record.py. Nobody else uses the display, so there is no idle
 wait and no input guard. --serve starts the app first and waits until the flow's URL answers.
@@ -31,6 +31,7 @@ NAMES = {"shift": "Shift_L", "ctrl": "Control_L", "alt": "Alt_L", "enter": "Retu
          "back": "BackSpace", "end": "End", "home": "Home", "left": "Left", "up": "Up", "right": "Right", "down": "Down",
          "delete": "Delete"}
 LEAD = 0.4  # s of video before the flow starts
+PACE_LIBRARY = "/opt/real-recording/pace.so"
 
 
 class X11Hand(hi.Hand):
@@ -166,19 +167,23 @@ def maximise(d, timeout=60):  # Wine takes 22 s for its first window
 class Screen:
     """A virtual X display with a window manager, and the programs started on it."""
 
-    def __init__(self, size, logs):
+    def __init__(self, size, logs, pace=1):
+        """pace: how many times slower the clocks of all programs on it run (container/pace.c)."""
         self.w, self.h = map(int, size.split("x"))
+        self.pace, self.env = pace, dict(os.environ)
+        if pace != 1:
+            self.env.update(LD_PRELOAD=PACE_LIBRARY, PACE=str(pace), PACE_MONO=str(time.monotonic_ns()), PACE_REAL=str(time.time_ns()))
         self.logs, self.running = logs, []
         r, put = os.pipe()
         # Input and the X server go before the app and the encoder. Without the right to do so nice only warns.
-        self.run("nice", "-n", "-10", "Xvfb", "-displayfd", str(put), "-screen", "0", f"{self.w}x{self.h}x24", "-nolisten", "tcp", pass_fds=[put])
+        self.run("nice", "-n", "-10", "Xvfb", "-displayfd", str(put), "-screen", "0", f"{self.w}x{self.h}x24", "-nolisten", "tcp", pass_fds=[put], env=self.env)
         os.close(put)
         with os.fdopen(r) as f:
             number = f.readline().strip()
         if not number:
             raise RuntimeError("Xvfb did not start, see apps.log")
-        os.environ["DISPLAY"] = f":{number}"
-        self.run("openbox")
+        os.environ["DISPLAY"] = self.env["DISPLAY"] = f":{number}"
+        self.run("openbox", env=self.env)
         d = display.Display()
         wait_for("window manager", lambda: d.screen().root.get_full_property(d.intern_atom("_NET_SUPPORTING_WM_CHECK"), X.AnyPropertyType), 15)
         d.close()  # an app that starts before it may never be listed
@@ -212,13 +217,13 @@ class App:
         if self.web:
             wait_for(f"answer from {self.web}", lambda: answers(self.web), 120)
             browser = shutil.which("chromium") or shutil.which("google-chrome")
-            self._run(browser, f"--user-data-dir={self.profile}", "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check",
-                      "--no-sandbox", "--test-type", "--lang=en-US", "--start-maximized", "--password-store=basic", "--disable-gpu",
+            self._run(browser, env=screen.env, *[f"--user-data-dir={self.profile}", "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check",
+                      "--no-sandbox", "--test-type", "--lang=en-US", "--start-maximized", "--password-store=basic", "--disable-gpu", "--enable-unsafe-swiftshader",  # WebGL, drawn by the CPU
                       "--disable-extensions", "--allow-browser-signin=false", f"--force-device-scale-factor={self.scale}",
-                      "--disable-features=Translate", self.web)
+                      "--disable-features=Translate", self.web])
         elif hasattr(flow, "LAUNCH"):
             # Some programs show a warning when root runs them. Its own home: no settings from an earlier run.
-            who, env = [], dict(os.environ)
+            who, env = [], dict(screen.env)
             if user:
                 who = ["runuser", "-u", user, "--"]
                 shutil.chown(self.profile, user)
@@ -338,15 +343,15 @@ class CursorWatch(threading.Thread):
 
 def perform(screen, ui, flow, args, out, capture=True):
     """Play the flow and record it. Writes actions.json, take.json and cursors.npz; returns what finish() needs."""
-    hand, raw, ff = ui.hand, out / "raw.mkv", None
+    hand, raw, ff, pace = ui.hand, out / "raw.mkv", None, screen.pace
     raw.unlink(missing_ok=True)
     time.sleep(0.4)
     _nice(-10)
     if capture:
-        ff = grabber(screen, raw, args.grab or 2 * args.fps)
+        ff = grabber(screen, raw, (args.grab or 2 * args.fps) / pace)
         wait_for("video", lambda: raw.exists() and raw.stat().st_size, 15)
-        time.sleep(LEAD + 0.5)  # the encoder has settled
-    ui.t0, hand.t0 = time.perf_counter(), hi.time.perf_counter()
+        time.sleep((LEAD + 0.5) * pace)  # the encoder has settled
+    ui.t0, hand.t0 = record.time.perf_counter(), hi.time.perf_counter()  # with a pace both are slow clocks
     wall = time.time()
     watch = CursorWatch(hand)
     try:
@@ -355,7 +360,7 @@ def perform(screen, ui, flow, args, out, capture=True):
         watch.stop()
     ui.mark("end")
     length = ui.marks[-1][1]
-    time.sleep(0.3)
+    time.sleep(0.3 * pace)
     hand.snap()
     _nice(0)
     if ff:
@@ -365,14 +370,14 @@ def perform(screen, ui, flow, args, out, capture=True):
         ff.wait(30)
         screen.running.remove(ff)
     web = getattr(flow, "URL", None)
-    note = {"flow": str(Path(args.flow).resolve()), "url": web, "seed": hand.seed, "speed": args.speed, "habits": args.habits, "fps": args.fps,
+    note = {"flow": str(Path(args.flow).resolve()), "url": web, "seed": hand.seed, "speed": args.speed, "habits": args.habits, "strokes": hand.strokes and hand.strokes.id, "fps": args.fps, "pace": pace,
             "window": [screen.w, screen.h], "scale": getattr(flow, "SCALE", 1.25) if web else None, "values": getattr(flow, "VALUES", {}),
             "marks": [[n, round(LEAD + t, 2)] for n, t in ui.marks]}
     (out / "actions.json").write_text(json.dumps({"seed": hand.seed, "speed": args.speed, "seconds": round(length, 1),
                                                   "actions": hand.log}, indent=1))
     (out / "take.json").write_text(json.dumps(note, indent=1, ensure_ascii=False), encoding="utf-8")
     np.savez(out / "cursors.npz", **hand.cursors)
-    return SimpleNamespace(raw=raw, start=wall - LEAD, length=length + LEAD + 0.1, marks=note["marks"])
+    return SimpleNamespace(raw=raw, start=wall - LEAD * pace, length=length + LEAD + 0.1, marks=note["marks"])
 
 
 def take(flow, args, out):
@@ -380,7 +385,7 @@ def take(flow, args, out):
     try:
         screen = Screen(args.size, logs)
         app = App(screen, flow, args.serve, args.user)
-        with X11Hand(args.seed, args.speed, args.habits) as hand:
+        with X11Hand(args.seed, args.speed, args.habits, args.strokes) as hand:
             print(f"SEED {hand.seed}", flush=True)
             ui = app.open(hand, out)
             print(f"WINDOW {app.title}", flush=True)

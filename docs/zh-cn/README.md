@@ -16,4 +16,4 @@
 | 第三方软件 | [en/THIRD-PARTY.md](../en/THIRD-PARTY.md) | [THIRD-PARTY.md](./THIRD-PARTY.md) |
 | 更新日志 | [en/CHANGELOG.md](../en/CHANGELOG.md) | [CHANGELOG.md](./CHANGELOG.md) |
 
-agent 读取的 skill 本体是 [plugins/realrecording/skills/realrecording/SKILL.md](../../plugins/realrecording/skills/realrecording/SKILL.md)，旁边有更短的参考文件。
+agent 读取的 skill 本体是 [plugins/real-recording/skills/real-recording/SKILL.md](../../plugins/real-recording/skills/real-recording/SKILL.md)，旁边有更短的参考文件。

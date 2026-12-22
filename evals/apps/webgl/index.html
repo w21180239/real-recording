@@ -1,0 +1,10 @@
+<!doctype html><title>Heavy</title><style>body{margin:0;font:20px sans-serif}#b{position:absolute;left:300px;top:200px;padding:20px 40px;font-size:24px}.m{position:absolute;top:400px;width:80px;height:80px;background:#c33;animation:m 3s linear infinite alternate}@keyframes m{from{left:0}to{left:1200px}}</style>
+<canvas id=c width=1500 height=700></canvas><button id=b>Start</button><div class=m></div><p id=s>idle</p>
+<script>
+const g=c.getContext('webgl');const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x};const p=g.createProgram();
+g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+g.attachShader(p,sh(g.FRAGMENT_SHADER,'precision highp float;uniform float t;void main(){vec2 u=gl_FragCoord.xy/700.;float v=0.;for(int i=0;i<12;i++){v+=sin(u.x*float(i)*3.+t)*cos(u.y*float(i)*2.-t);}gl_FragColor=vec4(.5+.1*v,.6,.7+.1*sin(t),1.);}'));
+g.linkProgram(p);g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+window.n=0;(function f(){n++;g.uniform1f(g.getUniformLocation(p,'t'),performance.now()/1000);g.drawArrays(g.TRIANGLES,0,3);requestAnimationFrame(f)})();
+b.onclick=()=>{s.textContent='started';b.textContent='Running'}
+</script>

@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "plugins/realrecording/skills/realrecording/scripts"
+SCRIPTS = ROOT / "plugins/real-recording/skills/real-recording/scripts"
 HUMANTYPE = "13d6dc8479d71f3fba31c328a4381c8bb1a533da4dd3a94802e33180a50cf8ea"  # human-typing 0.2.0, commit 2312450
 
 
@@ -19,7 +19,7 @@ def realrec(*args):
 class PackageTest(unittest.TestCase):
     def test_versions_agree(self):
         version = realrec("--version").stdout.strip()
-        plugin = json.loads((ROOT / "plugins/realrecording/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        plugin = json.loads((ROOT / "plugins/real-recording/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(plugin["version"], version)
         for lang in "en", "zh-cn":
             log = (ROOT / f"docs/{lang}/CHANGELOG.md").read_text(encoding="utf-8")
@@ -38,6 +38,18 @@ class PackageTest(unittest.TestCase):
             self.assertIn("no flow file", r.stdout)
         with self.subTest("a path in any language comes out as UTF-8"):
             self.assertIn("\u5f55\u5c4f \u00e9.py", realrec("\u5f55\u5c4f \u00e9.py", "--out", "out").stdout)
+
+    def test_nothing_recorded_is_in_the_repository(self):
+        """What `learn` writes, wherever it lies, is ignored and not tracked."""
+        def git(*args):
+            return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, encoding="utf-8")
+        if git("rev-parse").returncode:
+            self.skipTest("not a clone")
+        names = ["my-data/learn/anything.txt", *(f"somewhere/{n}" for n in (
+            "seg-20260101T000000Z-a60-c9.csv.gz", "seg-20260101T000000Z.part", "keys-20260101T000000Z-n500.json", "strokes.json.gz",
+            "profile.json", "profile-000001.json", "devices.json"))]
+        self.assertEqual(git("check-ignore", *names).stdout.split(), names)
+        self.assertEqual(git("ls-files", "-ci", "--exclude-standard").stdout, "", "an ignored file was added by force")
 
     def test_skill_stays_short(self):
         text = (SCRIPTS.parent / "SKILL.md").read_text(encoding="utf-8")

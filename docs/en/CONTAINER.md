@@ -17,15 +17,21 @@ The recorder runs in a Debian container with Xvfb (a screen that exists only in 
 
 ## Images
 
-`realrec doctor` builds the recorder image, about 2.6 GB on disk. `BASE` and `PACKAGES` each add one, the first time they are used. They are named `realrecording-` and a hash. After an update, `realrec doctor --prune` removes the old ones.
+`realrec doctor` builds the recorder image, about 2.6 GB on disk. `BASE` and `PACKAGES` each add one, the first time they are used. They are named `real-recording-` and a hash. After an update, `realrec doctor --prune` removes the old ones.
 
 ## What a take needs
 
-2.5 GB of free memory and 4 cores. Record one clip at a time. If `the capture stood still` or `repeated frames` comes again and again, something else keeps the machine busy.
+2.5 GB of free memory and 4 cores. Record one clip at a time. A busy or weaker machine still gives a clean clip, only later, see below.
+
+## When the machine cannot keep up
+
+A take that loses frames is played again with slowed clocks. A small library ([pace.c](../../plugins/real-recording/skills/real-recording/container/pace.c)) makes the page and the display live 2, 4, then 8 times slower. The input is played and the screen is captured at that pace, and the frames are put together at normal speed. Animations, timers and the page's own clock match the clip. `--pace 2` starts there.
+
+A server in the container and the network are not slowed, so their answers arrive sooner in the clip than in life. Audio and video files were not tried.
 
 ## What looks different from a desktop PC
 
-- Pages are drawn without a GPU. WebGL, video and heavy animation do not reach 60 fps.
+- Pages are drawn without a GPU. WebGL works, but a full-page shader reaches about 20 fps on the CPU; such pages are recorded with slowed clocks and come out at 60 fps.
 - Chromium scrolls 120 px per wheel notch on Linux.
 - GTK programs hide the pointer while you type, as on a real Linux desktop.
 - The fonts are DejaVu, Liberation and Noto CJK. A page that needs another font must bring it, or name its package in `PACKAGES`.

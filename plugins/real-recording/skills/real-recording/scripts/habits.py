@@ -24,13 +24,16 @@ def folder():
     """Everything the learning part keeps is in here, and nothing else is."""
     if told := os.environ.get("REALREC_DATA"):
         return Path(told) / "learn"
+    clone = Path(__file__).resolve().parents[5]  # a clone with a my-data folder keeps it there; git ignores that folder
+    if (clone / "my-data").is_dir() and (clone / "pyproject.toml").is_file():
+        return clone / "my-data/learn"
     if os.name == "nt":
         base = Path(os.environ["LOCALAPPDATA"])
     elif sys.platform == "darwin":
         base = Path.home() / "Library/Application Support"
     else:
         base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
-    return base / "realrecording/learn"
+    return base / "real-recording/learn"
 
 
 def checked(profile):
