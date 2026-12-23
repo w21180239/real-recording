@@ -21,6 +21,7 @@ realrec flow.py --out takes/1 --real-desktop
   pwsh -NoProfile -File plugins/real-recording/skills/real-recording/scripts/windows/find-vdd.ps1
   ```
 
+- 可选：环境变量 `REALREC_SCREEN_COMMAND`。录制前会带 `on` 运行这条命令，录制后（失败也一样）带 `off` 运行。适合只想在录制时打开虚拟屏的情况。
 - [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) 和 Node.js。
 - 带 `ddagrab` 滤镜的 ffmpeg：`ffmpeg -h filter=ddagrab` 能看到它。
 - 录网页需要 Google Chrome 和 Python 包 `playwright`。

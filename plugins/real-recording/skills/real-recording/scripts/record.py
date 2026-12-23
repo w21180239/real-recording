@@ -52,6 +52,29 @@ def capture_script(name, *args):
     return r.stdout
 
 
+def screen_command():
+    """REALREC_SCREEN_COMMAND, also from the user's settings: a program started before it was set does not have it."""
+    command = os.environ.get("REALREC_SCREEN_COMMAND")
+    if command is None and sys.platform == "win32":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+                command = winreg.QueryValueEx(key, "REALREC_SCREEN_COMMAND")[0]
+        except OSError:
+            pass
+    return command
+
+
+def switch_screen(word):
+    """Run the user's command with "on" or "off", for a virtual display that is only on during a take."""
+    command = screen_command()
+    if not command:
+        return
+    r = subprocess.run(f"{command} {word}", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    if r.returncode:
+        raise RuntimeError(f"REALREC_SCREEN_COMMAND {word}: {(r.stderr or r.stdout).strip()[-600:]}")
+
+
 def other_recording():
     r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq ffmpeg.exe", "/NH"], capture_output=True)
     return b"ffmpeg.exe" in r.stdout
@@ -268,10 +291,12 @@ def take(flow, args, out):
     profile = tempfile.mkdtemp(prefix="realrec-")
     web = getattr(flow, "URL", None)
     name = None if web else Path(flow.LAUNCH[0]).name.lower()
-    moved = False
+    moved = switched = False
     try:
         with hi.Hand(args.seed, args.speed, args.habits, args.strokes) as hand:
             print(f"SEED {hand.seed}", flush=True)
+            switched = True
+            switch_screen("on")
             check = capture_script("find-vdd.ps1", "-Check")
             vdd = re.search(r"confirmed: adapter=(\d+) output_idx=(\d+)", check)
             if not vdd:
@@ -378,6 +403,11 @@ def take(flow, args, out):
             user32.SetForegroundWindow(ctypes.c_void_p(front))
         time.sleep(1)
         shutil.rmtree(profile, ignore_errors=True)
+        if switched:
+            try:
+                switch_screen("off")
+            except (RuntimeError, OSError, subprocess.SubprocessError) as e:
+                print(f"the display may still be on: {e}", flush=True)  # the take itself is fine
         print("CLEANED UP", flush=True)
 
 

@@ -21,6 +21,7 @@ There is no dry run, no check and no retry in this mode. Record three or more se
   pwsh -NoProfile -File plugins/real-recording/skills/real-recording/scripts/windows/find-vdd.ps1
   ```
 
+- Optional: the environment variable `REALREC_SCREEN_COMMAND`. Its command is run with `on` before a take and with `off` after it, also after a failed one. Use it when the virtual display should only be on during a take.
 - [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) and Node.js.
 - An ffmpeg with the `ddagrab` filter: `ffmpeg -h filter=ddagrab` shows it.
 - Google Chrome and the Python package `playwright` for web pages.

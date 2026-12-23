@@ -1,5 +1,9 @@
 # 更新日志
 
+## 未发布
+
+- `--real-desktop`：可以用 `REALREC_SCREEN_COMMAND` 在录制前打开虚拟屏，录完关掉。
+
 ## 0.1.1
 
 - 可以用 `npm install -g real-recording` 安装 `realrec` 命令，仍需要 Python 3.10 或更高版本。

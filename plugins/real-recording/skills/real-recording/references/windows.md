@@ -7,6 +7,7 @@ Only for programs that do not run on Linux, or when the picture must show Window
 ## Needs
 
 - The [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), installed and part of the desktop: the window is recorded there. `pwsh -NoProfile -File scripts/windows/find-vdd.ps1` prints it, or what to fix.
+- Optional: `REALREC_SCREEN_COMMAND`, a command that is run with `on` before a take and with `off` after it, for a virtual display that is otherwise off.
 - PowerShell 7 (`pwsh`), and ffmpeg with `ddagrab` (`ffmpeg -h filter=ddagrab`).
 - Python 3.10+, and `playwright` for browser flows (it connects to the installed Chrome). `numpy` and `opencv-python-headless` for `track` and `pair`. Node.js for typing.
 - A desktop that stays awake and unlocked: a display that sleeps gives no frames.

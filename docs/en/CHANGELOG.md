@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `--real-desktop`: `REALREC_SCREEN_COMMAND` switches a virtual display on before a take and off after it.
+
 ## 0.1.1
 
 - `npm install -g real-recording` installs the `realrec` command. It still needs Python 3.10 or later.
