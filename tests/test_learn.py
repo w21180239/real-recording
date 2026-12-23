@@ -8,6 +8,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -183,7 +184,8 @@ class KeyTest(Folder):
         for swap in (lambda c: c, lambda c: "zyxwvutsrqponmlkjihgfedcba"[ord(c.lower()) - 97] if c.isalpha() else str(9 - int(c)) if c.isdigit() else c):
             self.play([(t, down, ord(swap(chr(vk))) if chr(vk).isdigit() else ord(swap(chr(vk)).upper()) if 65 <= vk <= 90 else vk)
                        for t, down, vk in self.typed(SECRET * 20)])
-            files.append(everything(self.home))
+            # The name holds the second it was written; the two may fall in different ones.
+            files.append(re.sub(rb"keys-\d{8}T\d{6}Z", b"keys-TIME", everything(self.home)))
             for p in self.home.iterdir():
                 p.unlink()
         self.assertEqual(*files)
