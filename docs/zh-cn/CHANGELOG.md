@@ -3,6 +3,7 @@
 ## 未发布
 
 - `--real-desktop`：可以用 `REALREC_SCREEN_COMMAND` 在录制前打开虚拟屏，录完关掉。
+- `--real-desktop`：合上盖子、你自己的窗口也在虚拟屏上时能正常录制；也能打开本地 `file:` 网页。
 
 ## 0.1.1
 

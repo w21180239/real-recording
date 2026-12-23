@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `--real-desktop`: `REALREC_SCREEN_COMMAND` switches a virtual display on before a take and off after it.
+- `--real-desktop`: records with the lid closed, when your own windows share the virtual display, and opens local `file:` pages.
 
 ## 0.1.1
 

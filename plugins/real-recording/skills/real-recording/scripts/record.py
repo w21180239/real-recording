@@ -136,6 +136,18 @@ def main_window(app, name, before, timeout=20):
     raise RuntimeError(f"process {app.pid} shows no window")
 
 
+def bring_up(hwnd, x, y):
+    """Put the window above the others and make sure a click at (x, y) lands on it. With the lid closed the
+    virtual display is the only screen, so the user's own windows lie there too."""
+    for after in (-1, -2):  # topmost, then normal again: needs no right to take the foreground
+        user32.SetWindowPos(ctypes.c_void_p(hwnd), ctypes.c_void_p(after), 0, 0, 0, 0, 0x0013)
+    time.sleep(0.3)
+    user32.WindowFromPoint.argtypes, user32.WindowFromPoint.restype = [wt.POINT], ctypes.c_void_p
+    user32.GetAncestor.argtypes, user32.GetAncestor.restype = [ctypes.c_void_p, wt.UINT], ctypes.c_void_p
+    if user32.GetAncestor(user32.WindowFromPoint(wt.POINT(x, y)), 2) != hwnd:
+        raise RuntimeError("another window covers the one to record")
+
+
 class Ui:
     """Turns page elements into screen pixels and hands them to the Hand."""
 
@@ -327,7 +339,7 @@ def take(flow, args, out):
             try:
                 if pw:
                     pages = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{args.port}").contexts[0].pages
-                    page = next(p for p in pages if p.url.startswith("http"))
+                    page = next(p for p in pages if p.url.startswith(("http", "file:")))
                 ui = Ui(hand, page, mi.work, out)
                 if hasattr(flow, "prepare"):
                     flow.prepare(ui)
@@ -339,7 +351,9 @@ def take(flow, args, out):
                 moved = True
                 hand.bounds = mi.work.left, mi.work.top, mi.work.right, mi.work.bottom
                 # A click on the title bar brings the window to the front.
-                hand.put((mi.work.left + mi.work.right) // 2, mi.work.top + 12)
+                title = (mi.work.left + mi.work.right) // 2, mi.work.top + 12
+                bring_up(hwnd, *title)
+                hand.put(*title)
                 hand.press()
                 time.sleep(0.08)
                 hand.release()
