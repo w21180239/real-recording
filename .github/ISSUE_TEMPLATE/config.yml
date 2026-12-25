@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Questions and ideas
-    url: https://github.com/w21180239/real-recording/discussions
+    url: https://github.com/PettingFishV/real-recording/discussions
     about: Writing flows, recording a particular kind of app, and general discussion
   - name: Security vulnerability
-    url: https://github.com/w21180239/real-recording/security/advisories/new
+    url: https://github.com/PettingFishV/real-recording/security/advisories/new
     about: Report privately, not in a public issue

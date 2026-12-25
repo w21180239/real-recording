@@ -1,6 +1,6 @@
 # Security policy
 
-Report vulnerabilities privately through [GitHub security advisories](https://github.com/w21180239/real-recording/security/advisories/new), not in a public issue.
+Report vulnerabilities privately through [GitHub security advisories](https://github.com/PettingFishV/real-recording/security/advisories/new), not in a public issue.
 
 A flow file is a program. It runs in the container with the files it names and with network access, so read a flow from somebody else before you run it. With `--real-desktop` it runs on your PC with your rights.
 

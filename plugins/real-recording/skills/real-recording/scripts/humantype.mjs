@@ -22,7 +22,7 @@ const USAGE = `humantype 0.2.0 - human-like typing plans for Claude in Chrome an
   humantype clip save|restore                   keep the user's clipboard across a run
   humantype serve [--port 8765]                 local probe page that logs keydown gaps
 
-Docs: https://github.com/w21180239/human-typing`;
+Docs: https://github.com/PettingFishV/human-typing`;
 
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';

@@ -18,13 +18,13 @@
   },
   "keywords": ["screen-recording", "demo-video", "screencast", "automation", "ai-agent", "agent-skill", "xvfb", "playwright"],
   "license": "MIT OR Apache-2.0",
-  "author": "w21180239",
+  "author": "PettingFishV",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/w21180239/real-recording.git"
+    "url": "git+https://github.com/PettingFishV/real-recording.git"
   },
-  "homepage": "https://github.com/w21180239/real-recording#readme",
+  "homepage": "https://github.com/PettingFishV/real-recording#readme",
   "bugs": {
-    "url": "https://github.com/w21180239/real-recording/issues"
+    "url": "https://github.com/PettingFishV/real-recording/issues"
   }
 }

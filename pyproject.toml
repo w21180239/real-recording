@@ -9,7 +9,7 @@ description = "Scripted screen recordings with a real cursor, in real apps: one 
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-authors = [{ name = "w21180239" }]
+authors = [{ name = "PettingFishV" }]
 keywords = ["screen-recording", "demo-video", "screencast", "automation", "ai-agent", "agent-skill", "xvfb", "playwright"]
 dependencies = []
 
@@ -20,9 +20,9 @@ tools = ["numpy", "opencv-python-headless", "av", "scikit-learn"]
 realrec = "realrecording.scripts.realrec:main"
 
 [project.urls]
-Homepage = "https://github.com/w21180239/real-recording"
-Documentation = "https://github.com/w21180239/real-recording/blob/main/docs/README.md"
-Changelog = "https://github.com/w21180239/real-recording/blob/main/docs/en/CHANGELOG.md"
+Homepage = "https://github.com/PettingFishV/real-recording"
+Documentation = "https://github.com/PettingFishV/real-recording/blob/main/docs/README.md"
+Changelog = "https://github.com/PettingFishV/real-recording/blob/main/docs/en/CHANGELOG.md"
 
 [tool.hatch.version]
 path = "plugins/real-recording/skills/real-recording/scripts/realrec.py"
@@ -46,8 +46,8 @@ fragments = [{ path = "README.md" }]
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = 'src="\./'
-replacement = 'src="https://raw.githubusercontent.com/w21180239/real-recording/main/'
+replacement = 'src="https://raw.githubusercontent.com/PettingFishV/real-recording/main/'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(\]\(|href=")\./'
-replacement = '\1https://github.com/w21180239/real-recording/blob/main/'
+replacement = '\1https://github.com/PettingFishV/real-recording/blob/main/'

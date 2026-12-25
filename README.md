@@ -9,8 +9,8 @@
 [Quick start](#quick-start) · [How it works](#how-it-works) · [What is checked](#what-is-checked) · [Limits](#limits) · [Docs](./docs/README.md) · English | [简体中文](./README.zh-cn.md)
 
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=flat)](#license)
-[![CI](https://img.shields.io/github/actions/workflow/status/w21180239/real-recording/ci.yml?branch=main&style=flat&label=CI)](https://github.com/w21180239/real-recording/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/w21180239/real-recording.svg?style=flat)](https://github.com/w21180239/real-recording/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/PettingFishV/real-recording/ci.yml?branch=main&style=flat&label=CI)](https://github.com/PettingFishV/real-recording/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/PettingFishV/real-recording.svg?style=flat)](https://github.com/PettingFishV/real-recording/stargazers)
 
 </div>
 
@@ -41,7 +41,7 @@ You need [Docker](https://docs.docker.com/get-started/get-docker/) running, with
 On Windows, Docker Desktop and Docker inside WSL both work, and `realrec` finds either by itself. In PowerShell, macOS and Linux shells alike:
 
 ```bash
-git clone https://github.com/w21180239/real-recording.git
+git clone https://github.com/PettingFishV/real-recording.git
 cd real-recording
 python plugins/real-recording/skills/real-recording/scripts/realrec.py doctor
 python plugins/real-recording/skills/real-recording/scripts/realrec.py examples/repair-desk/flow.py --out out
@@ -75,17 +75,17 @@ If the shell does not find `realrec` afterwards, run `uv tool update-shell` or `
 
 ```text
 # Claude Code
-/plugin marketplace add w21180239/real-recording
+/plugin marketplace add PettingFishV/real-recording
 /plugin install real-recording@real-recording
 ```
 
 ```bash
 # the same from a shell; a local clone works too: marketplace add ./real-recording
-claude plugin marketplace add w21180239/real-recording
+claude plugin marketplace add PettingFishV/real-recording
 claude plugin install real-recording@real-recording
 
 # Codex, Cursor, Gemini CLI, OpenCode and other agents that read skills
-npx skills add w21180239/real-recording
+npx skills add PettingFishV/real-recording
 ```
 
 Then ask for a clip: "Record a short demo of adding a customer in this app", or "Make a before/after video of this bug fix". The skill runs its own copy of the code, so it works without the command.
@@ -238,4 +238,4 @@ Licensed under either of [Apache License 2.0](./LICENSE-APACHE) or [MIT](./LICEN
 
 ## Credits
 
-Typing plans come from [human-typing](https://github.com/w21180239/human-typing), included at version 0.2.0. The recorder stands on [Xvfb](https://www.x.org/), [FFmpeg](https://ffmpeg.org/), [Chromium](https://www.chromium.org/), [Playwright](https://playwright.dev/) and [Openbox](http://openbox.org/).
+Typing plans come from [human-typing](https://github.com/PettingFishV/human-typing), included at version 0.2.0. The recorder stands on [Xvfb](https://www.x.org/), [FFmpeg](https://ffmpeg.org/), [Chromium](https://www.chromium.org/), [Playwright](https://playwright.dev/) and [Openbox](http://openbox.org/).

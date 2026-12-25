@@ -48,7 +48,7 @@ Until there are 200 clicks, and with `--profile`, the profile changes 21 numbers
 
 ## Typing
 
-The key plan comes from [human-typing](https://github.com/w21180239/human-typing) 0.2.0, which is included, unchanged, as one file. It gives each key its own delay and hold time. Keys overlap, words start slower than they continue, and some letters go wrong and are fixed with Backspace. RealRecording then shortens the long thinking pauses and scales the whole plan to the speed above, corrections included. Over 60 plans of 12 different sentences, 4.4% of the keys were Backspace and 24% of the key pairs overlapped.
+The key plan comes from [human-typing](https://github.com/PettingFishV/human-typing) 0.2.0, which is included, unchanged, as one file. It gives each key its own delay and hold time. Keys overlap, words start slower than they continue, and some letters go wrong and are fixed with Backspace. RealRecording then shortens the long thinking pauses and scales the whole plan to the speed above, corrections included. Over 60 plans of 12 different sentences, 4.4% of the keys were Backspace and 24% of the key pairs overlapped.
 
 `fixes=(lo, hi)` picks a plan with that many corrections, so that a clip does not show three typos by chance. `wpm`, `typo`, `retype` and `think` can be set per call.
 

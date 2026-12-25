@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "plugins/real-recording/skills/real-recording/scripts"
-HUMANTYPE = "13d6dc8479d71f3fba31c328a4381c8bb1a533da4dd3a94802e33180a50cf8ea"  # human-typing 0.2.0, commit 2312450
+HUMANTYPE = "a230f48df9c5e38ef374123d51dc3f4d5f3c739531a096ee8eec7c3b2b141b83"  # human-typing 0.2.0, commit 09e73fa
 
 
 def realrec(*args):

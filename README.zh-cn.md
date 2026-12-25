@@ -9,8 +9,8 @@
 [快速开始](#快速开始) · [工作原理](#工作原理) · [检查什么](#检查什么) · [限制](#限制) · [文档](./docs/zh-cn/README.md) · [English](./README.md) | 简体中文
 
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=flat)](#许可证)
-[![CI](https://img.shields.io/github/actions/workflow/status/w21180239/real-recording/ci.yml?branch=main&style=flat&label=CI)](https://github.com/w21180239/real-recording/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/w21180239/real-recording.svg?style=flat)](https://github.com/w21180239/real-recording/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/PettingFishV/real-recording/ci.yml?branch=main&style=flat&label=CI)](https://github.com/PettingFishV/real-recording/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/PettingFishV/real-recording.svg?style=flat)](https://github.com/PettingFishV/real-recording/stargazers)
 
 </div>
 
@@ -41,7 +41,7 @@ RealRecording 移动的是真实的系统光标，所以悬停效果、文本光
 在 Windows 上，Docker Desktop 和 WSL 里的 Docker 都可以，`realrec` 会自己找到。PowerShell、macOS 和 Linux 的 shell 用同样的命令：
 
 ```bash
-git clone https://github.com/w21180239/real-recording.git
+git clone https://github.com/PettingFishV/real-recording.git
 cd real-recording
 python plugins/real-recording/skills/real-recording/scripts/realrec.py doctor
 python plugins/real-recording/skills/real-recording/scripts/realrec.py examples/repair-desk/flow.py --out out
@@ -75,17 +75,17 @@ npm install -g real-recording
 
 ```text
 # Claude Code
-/plugin marketplace add w21180239/real-recording
+/plugin marketplace add PettingFishV/real-recording
 /plugin install real-recording@real-recording
 ```
 
 ```bash
 # the same from a shell; a local clone works too: marketplace add ./real-recording
-claude plugin marketplace add w21180239/real-recording
+claude plugin marketplace add PettingFishV/real-recording
 claude plugin install real-recording@real-recording
 
 # Codex, Cursor, Gemini CLI, OpenCode and other agents that read skills
-npx skills add w21180239/real-recording
+npx skills add PettingFishV/real-recording
 ```
 
 然后直接提需求："录一段在这个应用里新增客户的短演示"，或者"给这个 bug 修复做一段前后对比视频"。skill 用的是它自带的代码，不装命令也能用。
@@ -238,4 +238,4 @@ realrec learn forget     # ends it and deletes everything
 
 ## 致谢
 
-打字规划来自 [human-typing](https://github.com/w21180239/human-typing)，随仓库附带 0.2.0 版。录制部分建立在 [Xvfb](https://www.x.org/)、[FFmpeg](https://ffmpeg.org/)、[Chromium](https://www.chromium.org/)、[Playwright](https://playwright.dev/) 和 [Openbox](http://openbox.org/) 之上。
+打字规划来自 [human-typing](https://github.com/PettingFishV/human-typing)，随仓库附带 0.2.0 版。录制部分建立在 [Xvfb](https://www.x.org/)、[FFmpeg](https://ffmpeg.org/)、[Chromium](https://www.chromium.org/)、[Playwright](https://playwright.dev/) 和 [Openbox](http://openbox.org/) 之上。

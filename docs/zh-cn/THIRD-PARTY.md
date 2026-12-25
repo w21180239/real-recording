@@ -4,7 +4,7 @@
 
 | 内容 | 许可证 |
 | --- | --- |
-| `scripts/humantype.mjs`，来自 [human-typing](https://github.com/w21180239/human-typing) 0.2.0，commit `2312450`，未改动 | MIT 或 Apache-2.0，同一作者 |
+| `scripts/humantype.mjs`，来自 [human-typing](https://github.com/PettingFishV/human-typing) 0.2.0，commit `09e73fa`，未改动 | MIT 或 Apache-2.0，同一作者 |
 | `repo-assets/demo.webp` 和静态图里可见的鼠标光标：DMZ-White，© 2007-2010 Novell, Inc. | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
 ## 下载到你机器上的

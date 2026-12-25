@@ -4,7 +4,7 @@
 
 | What | Licence |
 | --- | --- |
-| `scripts/humantype.mjs` from [human-typing](https://github.com/w21180239/human-typing) 0.2.0, commit `2312450`, unchanged | MIT or Apache-2.0, by the same author |
+| `scripts/humantype.mjs` from [human-typing](https://github.com/PettingFishV/human-typing) 0.2.0, commit `09e73fa`, unchanged | MIT or Apache-2.0, by the same author |
 | The mouse pointer visible in `repo-assets/demo.webp` and the stills: DMZ-White, © 2007-2010 Novell, Inc. | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
 ## Downloaded on your machine

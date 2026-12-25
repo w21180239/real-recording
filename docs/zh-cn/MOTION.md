@@ -48,7 +48,7 @@
 
 ## 打字
 
-按键规划来自 [human-typing](https://github.com/w21180239/human-typing) 0.2.0，它以单个文件的形式原样附带。它给每个键各自的延迟和按住时长，相邻的键会重叠，单词开头比后面慢，有些字母会打错再用 Backspace 改。然后 RealRecording 缩短其中较长的思考停顿，并把整份规划缩放到上面的速度，改错的时间也算在内。在 12 个不同句子的 60 份规划里，4.4% 的按键是 Backspace，24% 的相邻按键有重叠。
+按键规划来自 [human-typing](https://github.com/PettingFishV/human-typing) 0.2.0，它以单个文件的形式原样附带。它给每个键各自的延迟和按住时长，相邻的键会重叠，单词开头比后面慢，有些字母会打错再用 Backspace 改。然后 RealRecording 缩短其中较长的思考停顿，并把整份规划缩放到上面的速度，改错的时间也算在内。在 12 个不同句子的 60 份规划里，4.4% 的按键是 Backspace，24% 的相邻按键有重叠。
 
 `fixes=(lo, hi)` 会挑一份改错次数在这个范围内的规划，免得片段里碰巧出现三次打错。`wpm`、`typo`、`retype` 和 `think` 可以在每次调用时设置。
 

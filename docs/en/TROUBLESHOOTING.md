@@ -62,4 +62,4 @@
 | `this machine has none` with `--speed me` | The same, or the data was recorded by a Python from the Microsoft Store, which keeps its own copy of the folder. Use the same Python for both |
 | Clips changed although the flow did not | The profile was refitted. `--speed fast` gives the preset, `--profile out/verdict.json` the profile of an earlier clip, `realrec learn rollback` the one before |
 
-If the message is not here, open an [issue](https://github.com/w21180239/real-recording/issues) with the flow and everything that was printed.
+If the message is not here, open an [issue](https://github.com/PettingFishV/real-recording/issues) with the flow and everything that was printed.
